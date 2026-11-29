@@ -18,6 +18,9 @@
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
 .fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
+.cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
+.falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
+.expl .eqLine{overflow-x:auto;overflow-y:hidden}.trigT.tbl{max-width:420px}.trigT.tbl td{font-family:"Times New Roman",serif}
 .ladder{border-collapse:collapse;margin:4px 0 4px 1.4em}.ladder td{padding:0 6px;font-family:"Times New Roman",serif;font-size:1.1rem;line-height:1.5}.ladder td.lp{text-align:right}.ladder td.lb2{border-left:2px solid #334155;border-bottom:2px solid #334155}.ladder td.lr{padding-left:8px}
 </style></head><body>
 <header><div class="wrap"><h1>数学A　ユークリッドの互除法、1次不定方程式（1）</h1><p>Active Recall + 確認小テスト</p></div></header><main class="wrap">
@@ -55,13 +58,30 @@ sq:{keys:['7','8','9','4','5','6','1','2','3','0','√','/','⌫','clr','next'],
  press(v,k){const den=v.includes('/'),cur=den?v.slice(v.indexOf('/')+1):v;if(v.length>=10)return v;if(/^\d$/.test(k))return v+k;if(k==='√')return cur.includes('√')?v:v+'√';if(k==='/')return(den||v===''||v.endsWith('√'))?v:v+'/';return v},
  tex(v){if(v==='')return '';const pt=s=>{const i=s.indexOf('√'),c=i<0?s:s.slice(0,i),r=i<0?null:s.slice(i+1),t=c+(r===null?'':'\\sqrt{'+(r===''?SQ:r)+'}');return t===''?SQ:t};if(!v.includes('/'))return pt(v);const[n,d]=v.split('/');return '\\dfrac{'+pt(n)+'}{'+pt(d)+'}'},
  ok(v){return !!sqParse(v)}},
+// sqn：sq に「−」を足したもの（負の値も答える）
+sqn:{keys:['7','8','9','4','5','6','1','2','3','0','√','/','−','⌫','clr','next'],
+ press(v,k){if(k==='−')return v===''?'-':v;if(v.startsWith('-')){const r=T.sq.press(v.slice(1),k);return '-'+r}return T.sq.press(v,k)},
+ tex(v){if(v==='')return '';if(v.startsWith('-'))return '-'+(T.sq.tex(v.slice(1))||SQ);return T.sq.tex(v)},
+ ok(v){return !!sqParse(v)}},
+// dec：小数（「.」を最初に押すと「0.」、「−」のあとなら「−0.」）
+dec:{keys:['7','8','9','4','5','6','1','2','3','−','0','.','⌫','clr','next'],
+ press(v,k){if(v.length>=10)return v;if(/^\d$/.test(k)){if(v==='0')return k;if(v==='-0')return '-'+k;return v+k}if(k==='.'){if(v.includes('.'))return v;if(v===''||v==='-')return v+'0.';return v+'.'}if(k==='−')return v===''?'-':v;return v},
+ tex(v){return v===''?'':v==='-'?'-'+SQ:v},
+ ok(v){return /^-?\d+(\.\d+)?$/.test(v)}},
+// fa：三角比を選んで角度を入れる。値は「c36」の形（s=sin, c=cos, t=tan, r=1/tan）
+fa:{keys:['sin','cos','tan','1/tan','⌫','clr','7','8','9','4','5','6','1','2','3','0','next'],
+ press(v,k){const FK={'sin':'s','cos':'c','tan':'t','1/tan':'r'};if(FK[k])return FK[k]+v.replace(/^[sctr]/,'');if(/^\d$/.test(k)){const d=v.replace(/^[sctr]/,'');if(d.length>=2)return v;if(d===''&&k==='0')return v;return v+k}return v},
+ tex(v){if(v==='')return '';const f=/^[sctr]/.test(v)?v[0]:'',d=v.replace(/^[sctr]/,''),a=(d===''?SQ:d)+'^\\circ';return f==='s'?'\\sin '+a:f==='c'?'\\cos '+a:f==='t'?'\\tan '+a:f==='r'?'\\dfrac{1}{\\tan '+a+'}':SQ+'\\ '+a},
+ ok(v){return /^[sctr]\d{1,2}$/.test(v)&&+v.slice(1)>0&&+v.slice(1)<90}},
 fac:{keys:['7','8','9','4','5','6','1','2','3','0','^','・','⌫','clr','next'],
  press(v,k){const seg=v.split('・').pop();if(v.length>=18)return v;if(/^\d$/.test(k))return v+k;if(k==='^')return(seg===''||seg.includes('^'))?v:v+'^';if(k==='・')return(v===''||/[\^・]$/.test(v))?v:v+'・';return v},
  tex(v){if(v==='')return '';return v.split('・').map(s=>{if(s==='')return SQ;const[b,e]=s.split('^');return(b===''?SQ:b)+(e===undefined?'':'^{'+(e===''?SQ:e)+'}')}).join('\\cdot ')},
  ok(v){return /^\d+(\^\d+)?(・\d+(\^\d+)?)*$/.test(v)}}
 };
-function sqParse(v){const m=/^(\d*)(?:√(\d+))?(?:\/(\d*)(?:√(\d+))?)?$/.exec(v);if(!m)return null;const[,a,b,c,d]=m,den=v.includes('/');if(a===''&&b===undefined)return null;if(den&&c===''&&d===undefined)return null;
- const u={a:a===''?1:+a,aw:a,b:b===undefined?1:+b,br:b!==undefined,c:den?(c===''?1:+c):1,cw:den?c:'',d:d===undefined?1:+d,dr:d!==undefined,den};if(u.c===0||u.d===0||u.b===0)return null;return u}
+function sqParse(v){const neg=v.startsWith('-');if(neg)v=v.slice(1);const m=/^(\d*)(?:√(\d+))?(?:\/(\d*)(?:√(\d+))?)?$/.exec(v);if(!m)return null;const[,a,b,c,d]=m,den=v.includes('/');if(a===''&&b===undefined)return null;if(den&&c===''&&d===undefined)return null;
+ const u={a:a===''?1:+a,aw:a,b:b===undefined?1:+b,br:b!==undefined,c:den?(c===''?1:+c):1,cw:den?c:'',d:d===undefined?1:+d,dr:d!==undefined,den,s:neg?-1:1};if(u.c===0||u.d===0||u.b===0)return null;return u}
+// 値の符号（0 は 0）
+function sgnOf(u){return u.a===0?0:u.s}
 // 値の2乗を [分子, 分母] で表す（三角比の値はすべて正）
 function sq2(u){return[u.a*u.a*u.b,u.c*u.c*u.d]}
 function same(p,q){return p[0]*q[1]===q[0]*p[1]}
@@ -81,7 +101,11 @@ function facCheck(v,N){const f=v.split('・').map(s=>{const[b,e]=s.split('^');re
  return ''}
 function checkField(f,v){
  if(f.type==='int'){const ok=+v===+f.ans;return{ok,why:ok?'':(f.why?f.why(+v):'')}}
- if(f.type==='sq'){const u=sqParse(v),w=sqParse(f.ans);if(same(sq2(u),sq2(w))){const is=sqIssues(u);return{ok:!is.length,why:is.join('')}}const a=(f.alt||[]).find(x=>same(sq2(u),x.v));return{ok:false,why:a?a.m:(f.why||'')}}
+ if(f.type==='sq'||f.type==='sqn'){const u=sqParse(v),w=sqParse(f.ans);if(same(sq2(u),sq2(w))&&sgnOf(u)===sgnOf(w)){const is=sqIssues(u);return{ok:!is.length,why:is.join('')}}
+  if(same(sq2(u),sq2(w)))return{ok:false,why:f.signWhy||'符号を確かめましょう。'};
+  const a=(f.alt||[]).find(x=>same(sq2(u),x.v)&&sgnOf(u)===(x.s===undefined?1:x.s)*(u.a===0?0:1));if(a)return{ok:false,why:a.m};return{ok:false,why:typeof f.why==='function'?f.why(u):(f.why||'')}}
+ if(f.type==='dec'){const x=+v,ok=Math.abs(x-+f.ans)<1e-9;return{ok,why:ok?'':(f.why?f.why(x,v):'')}}
+ if(f.type==='fa'){const ok=v===f.ans;return{ok,why:ok?'':(f.why?f.why(v):'')}}
  if(f.type==='fac'){const w=facCheck(v,f.N);return{ok:!w,why:w}}
  return{ok:false,why:''}}
 
@@ -104,13 +128,13 @@ function renderEntry(res){const q=qs[qi],num=q.kind==="num",box=$("#fields");
  else{box.className="fields"+(locked?" readonly":"");box.style.setProperty("--nf",q.cols||q.fields.length);box.innerHTML=q.fields.map((f,i)=>fieldBtn(q,i,res)).join("")}
  const pv=$("#preview");if(q.preview){pv.className="preview";pv.innerHTML=KX(previewTeX(q))}else pv.className="preview hidden";
  if(!locked)buildInputKeys()}
-const KL={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
+const KL={"sin":"sin","cos":"cos","tan":"tan","1/tan":"<span class='fracKey' style='font-size:1rem'>1/tan</span>",".":"<span class='dotKey'>.</span><span class='keySub'>小数点</span>","⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
 const KA={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ","√":"ルート","/":"分数","^":"累乗","・":"かける","−":"マイナス"};
-function buildInputKeys(){const q=qs[qi],ks=T[q.fields[active].type].keys,wide=ks.length%3===2;$("#inputKeys").innerHTML=ks.map(k=>"<button type='button' class='inputKey"+(["⌫","clr","next"].includes(k)?" action":"")+(k==="next"&&wide?" wide":"")+"' data-k='"+k+"' aria-label='"+(KA[k]||k)+"'>"+(KL[k]||k)+"</button>").join("")}
+function buildInputKeys(){const q=qs[qi],ks=T[q.fields[active].type].keys,wide=ks.length%3===2,full=ks.length%3===1;$("#inputKeys").innerHTML=ks.map(k=>"<button type='button' class='inputKey"+(["⌫","clr","next"].includes(k)?" action":"")+(k==="next"&&wide?" wide":"")+(["sin","cos","tan","1/tan"].includes(k)?" fnKey":"")+"' data-k='"+k+"' aria-label='"+(KA[k]||k)+"'"+(k==="next"&&full?" style='grid-column:1/-1'":"")+">"+(KL[k]||k)+"</button>").join("")}
 function showQ(){const q=qs[qi],isNum=q.kind==="num";locked=false;vals=isNum?q.fields.map(()=>""):[""];active=0;order=isNum?[]:(q.fixed?[...q.options]:shuffle(q.options));$("#qnum").textContent=(qi+1)+" / "+qs.length+"　"+q.label+"（"+q.points+"点）";$("#scoreNow").textContent=score+" / 10点";$("#qbar").style.width=(qi/qs.length*100)+"%";$("#question").innerHTML="<div class='lead'>"+tx(q.lead)+"</div>"+(q.fig||"")+(q.sub?"<p class='sub'>"+tx(q.sub)+"</p>":"")+(q.memo?"<p class='memoHint'>"+tx("メモの使い方："+q.memo)+"</p>":"");$("#fb").className="feedback hidden";$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示";$("#inputKeys").classList.toggle("hidden",!isNum);$("#keyToggle").classList.toggle("hidden",!isNum);$("#clearInputBtn").classList.toggle("hidden",!isNum);$("#ansBtn").classList.remove("hidden");$("#nextQBtn").classList.add("hidden");setMsg("");renderEntry();resetMemo();scrollTo({top:0,behavior:"smooth"})}
 function pressKey(k){const q=qs[qi];if(locked||q.kind!=="num")return;setMsg("");const f=q.fields[active],ty=T[f.type];let v=vals[active];
  if(k==="⌫")v=v.slice(0,-1);else if(k==="clr")v="";else if(k==="next"){active=(active+1)%vals.length;renderEntry();return}
- else{const nv=ty.press(v,k);if(nv===v)setMsg(k==="√"?"√ は、分子と分母にそれぞれ1つまでです。":k==="/"?"「分数」は、分子を入れてから1回だけ押せます。":k==="^"?"「累乗」は、素数を入れてから押します。":k==="・"?"「・」は、数を入れてから押します。":k==="−"?"「−」は、数より先に押します。":"これ以上は入力できません。");v=nv}
+ else{const nv=ty.press(v,k);if(nv===v)setMsg(k==="√"?"√ は、分子と分母にそれぞれ1つまでです。":k==="/"?"「分数」は、分子を入れてから1回だけ押せます。":k==="^"?"「累乗」は、素数を入れてから押します。":k==="・"?"「・」は、数を入れてから押します。":k==="−"?"「−」は、数より先に押します。":k==="."?"小数点は1つだけ入力できます。":"これ以上は入力できません。");v=nv}
  vals[active]=v;renderEntry()}
 function ansTeX(q,list){return q.preview?KX(q.preview(list.map((v,i)=>texOf(q,i,v)))):q.fields.map((f,i)=>tx(f.lab)+" "+KX(texOf(q,i,list[i]))+(f.unit||"")).join("，　")}
 function ansText(q,list){return q.kind==="choice"?esc(list[0]||""):ansTeX(q,list)}
@@ -127,7 +151,7 @@ function answer(){if(locked)return;const q=qs[qi];
  if(q.score==="minus"&&q.kind==="num")h+="<br><span class='why'>1欄まちがえるごとに1点減ります（0点より下にはなりません）。</span>";
  if(q.kind==="choice")h+="<br>あなたの答え："+esc(vals[0])+(res[0]?"":"<br>正しい答え："+esc(q.ans[0]));
  else if(q.preview)h+="<br>あなたの答え："+ansTeX(q,vals)+(res.every(Boolean)?"":"<br>正しい答え："+ansTeX(q,q.fields.map(x=>x.ans)))+(whys.length?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<br><span class='why'>"+tx(extra)+"</span>":"");
- else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>";
+ else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]||q.grade?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>"+(q.grade&&whys.length&&!res.every(Boolean)?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<span class='why'>"+tx(extra)+"</span>":"");
  h+="<hr><b>解説</b><div class='expl'>"+tx(q.explain)+"</div>";f.innerHTML=h;
  $("#entryPane").classList.add("keys-hidden");["#inputKeys","#ansBtn","#clearInputBtn","#keyToggle"].forEach(id=>$(id).classList.add("hidden"));$("#nextQBtn").classList.remove("hidden");$("#nextQBtn").textContent=qi>=qs.length-1?"結果を見る":"次の問題へ";$("#scoreNow").textContent=score+" / 10点"}
 function nextQ(){qi++;if(qi>=qs.length)finish();else showQ()}
@@ -138,11 +162,69 @@ $("#startBtn").addEventListener("click",start);$("#showBtn").addEventListener("c
 $("#inputKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pressKey(b.dataset.k)});$("#fields").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||locked)return;active=Number(b.dataset.f);setMsg("");renderEntry()});$("#choiceBox").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||locked)return;vals[0]=b.dataset.c;setMsg("");renderEntry()});$("#clearInputBtn").onclick=()=>{if(locked)return;vals=vals.map(()=>"");active=0;setMsg("");renderEntry()};$("#keyToggle").onclick=()=>{keysVisible=!keysVisible;$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示"};
 document.querySelectorAll("[data-tex]").forEach(el=>{el.innerHTML=KX(el.dataset.tex)});
 
+// ===== 数学A（互除法・1次不定方程式）で共通に使う部分 =====
+const pm=n=>n<0?"("+n+")":String(n);
+// 互除法の割り算の列 [a, b, 商, 余り]
+function chain(a,b){const r=[];while(b){r.push([a,b,Math.floor(a/b),a%b]);[a,b]=[b,a%b]}return{steps:r,g:a}}
+function chainTeX(a,b){return chain(a,b).steps.map(([x,y,q,r])=>"<div class='eqLine'>$"+x+"="+y+"\\cdot"+q+"+"+r+"$</div>").join("")}
+function euWhy(a,b){const c=chain(a,b),rs=c.steps.map(s=>s[3]).filter(r=>r&&r!==c.g),qs_=c.steps.map(s=>s[2]);return x=>{if(rs.includes(x))return "まだ余りが 0 になっていません。手順2：$r>0$ ならば，$b$ を $a$，$r$ を $b$ として手順1に戻ります。";if(qs_.includes(x)&&x!==c.g)return "商ではありません。余りが 0 になったときの，割る数 $b$ が最大公約数です。";if(x>0&&a%x===0&&b%x===0)return x+" は公約数ですが，最大ではありません。余りが 0 になるまで互除法を続けましょう。";return "互除法で，余りが 0 になるまで割り算をくり返しましょう。"}}
+function eqTeX(A,B){return (A===1?"":A)+"x"+(B<0?"-":"+")+(Math.abs(B)===1?"":Math.abs(B))+"y"}
+// 「x−3」「y+7」の形
+const vm=(v,c)=>c===0?v:c>0?v+"-"+c:v+"+"+(-c);
+const par=s=>/^[xy]$/.test(s)?s:"("+s+")";
+// x=pk+q の形の TeX（入力の途中は □ のまま）
+function linTeX(p,q){const num=s=>/^-?\d+$/.test(s);const pk=num(p)?(p==="1"?"":p==="-1"?"-":p==="0"?"0":p):p;const qq=num(q)?(q==="0"?"":q.startsWith("-")?q:"+"+q):"+"+q;return pk+"k"+qq}
+// 互除法の計算を逆にたどって，Ax+By=1 の整数解を1つ求める（A, B は正）。lines は解説の式
+function backSub(A,B){const st=chain(A,B).steps,n=st.findIndex(s=>s[3]===1);const L=[];
+ st.slice(0,n+1).forEach(([a,b,q,r])=>L.push("<div class='eqLine'>$"+a+"="+b+"\\cdot"+q+"+"+r+"$　（変形すると　$"+r+"="+a+"-"+b+"\\cdot"+q+"$）</div>"));
+ L.push("余りに着目して，この計算を逆にたどると");
+ const[a0,b0,q0]=st[n];let sl=[{n:a0,c:1},{n:b0,c:-q0}];L.push("<div class='eqLine'>$1="+a0+"-"+b0+"\\cdot"+q0+"$</div>");
+ const term=(base,c)=>c===1?base:c===-1?"-"+base:c<0?"-"+base+"\\cdot"+(-c):base+"\\cdot"+c;
+ const join=ts=>ts[0]+(ts[1].startsWith("-")?ts[1]:"+"+ts[1]);
+ for(let j=n-1;j>=0;j--){const[a,b,q,r]=st[j],k=sl.findIndex(s=>s.n===r),o=1-k,c=sl[k].c;
+  const ts=sl.map((s,i)=>i===k?term("("+a+"-"+b+"\\cdot"+q+")",c):term(String(s.n),s.c));L.push("<div class='eqLine'>$="+join(ts)+"$</div>");
+  sl[o]={n:sl[o].n,c:sl[o].c-q*c};sl[k]={n:a,c};L.push("<div class='eqLine'>$="+sl.map(s=>s.n+"\\cdot"+pm(s.c)).join("+")+"$</div>")}
+ const x=sl.find(s=>s.n===A).c,y=sl.find(s=>s.n===B).c;
+ L.push("<div class='eqLine'>よって　$"+A+"\\cdot"+pm(x)+"+"+B+"\\cdot"+pm(y)+"=1$</div>");
+ return{x,y,html:L.join("")}}
+// 整数解の1つを答える問題（代入して成り立てば正解）
+function oneQ(A,B,label,points,lead){const m=backSub(A,B);
+ return{kind:"num",label,name:"整数解の1つ",points,score:"all",lead:lead||"次の方程式の整数解の1つを求めよ。<div class='eqBig'>$"+eqTeX(A,B)+"=1$</div>",sub:"方程式を満たす整数 $x,\\ y$ の組を1つ答える。負の数は「−」を先に押す。",memo:"係数の "+A+" と "+B+" に互除法を使い，その計算を逆にたどりましょう。",
+  fields:[{lab:"$x=$",name:"x",type:"int",ans:String(m.x)},{lab:"$y=$",name:"y",type:"int",ans:String(m.y)}],cols:2,
+  grade:v=>{const[x,y]=v.map(Number),val=A*x+B*y,ok=val===1,why=[];
+   if(!ok){if(val===-1)why.push("$"+A+"\\cdot"+pm(x)+"+"+B+"\\cdot"+pm(y)+"=-1$ です。符号が逆です（$x,\\ y$ の符号を両方変えると成り立ちます）。");else if(A*y+B*x===1)why.push("$x$ と $y$ が入れかわっています。");else why.push("$"+A+"\\cdot"+pm(x)+"+"+B+"\\cdot"+pm(y)+"="+val+"$ となり，1 になりません。")}
+   return{res:[ok,ok],why,extra:ok&&!(x===m.x&&y===m.y)?"この組も正解です（方程式に代入して成り立てば正解）。解説の答えは $x="+m.x+",\\ y="+m.y+"$ です。":""}},
+  explain:"$"+A+"$ と $"+B+"$ に互除法を適用すると，次のようになる。"+m.html+"したがって，$"+eqTeX(A,B)+"=1$ の整数解の1つは　$x="+m.x+",\\ y="+m.y+"$"}}
+// すべての整数解を答える問題。(x0, y0) は解説で使う整数解
+function genQ(A,B,x0,y0,label,points,lead,memo){const b=Math.abs(B),d0=b,d1=B>0?-A:A,canon="x="+linTeX(String(d0),String(x0))+",\\ y="+linTeX(String(d1),String(y0));
+ const grade=v=>{const[p,q,r,t]=v.map(Number),why=[];const part=A*q+B*t===1,dir=(p===d0&&r===d1)||(p===-d0&&r===-d1);
+  if(!part)why.push("$k=0$ とすると $x="+q+",\\ y="+t+"$ ですが，$"+A+"\\cdot"+pm(q)+(B<0?"-":"+")+b+"\\cdot"+pm(t)+"="+(A*q+B*t)+"$ となり，1 になりません。");
+  if(!dir){if((p===d0&&r===-d1)||(p===-d0&&r===d1))why.push("$x$ と $y$ の $k$ の係数の符号の組み合わせが合っていません。");else if(A*p+B*r===0&&p!==0)why.push("$k$ の係数が大きすぎて，整数解の一部しか表せていません。");else if(Math.abs(p)===A&&Math.abs(r)===b)why.push("$x$ の $k$ の係数と $y$ の $k$ の係数が入れかわっています。");else why.push("$"+vm("x",q)+"$ は "+b+" の倍数になります。$k$ の係数を確かめましょう。")}
+  const ok=part&&dir;return{res:[ok,ok,ok,ok],why,extra:ok&&!(p===d0&&q===x0&&r===d1&&t===y0)?"この書き方も正解です。プリントの形では $"+canon+"$ です。":""}};
+ const sB=B<0?"-":"+",rhs=B<0?String(b):"-"+b,xm=vm("x",x0),ym=vm("y",y0);
+ const q={kind:"num",label,name:"整数解",points,score:"all",lead:lead||"次の方程式の整数解をすべて求めよ。<div class='eqBig'>$"+eqTeX(A,B)+"=1$</div>",sub:"$x=\\square k+\\square,\\ y=\\square k+\\square$（$k$ は整数）の □ に入る整数を答える。□ には負の数も入る。",memo:memo||"まず，整数解を1つ見つけましょう。",
+  fields:[{lab:"$x$ の $k$ の係数",name:"x の k の係数",type:"int",ans:String(d0)},{lab:"$x$ の定数",name:"x の定数",type:"int",ans:String(x0)},{lab:"$y$ の $k$ の係数",name:"y の k の係数",type:"int",ans:String(d1)},{lab:"$y$ の定数",name:"y の定数",type:"int",ans:String(y0)}],cols:2,
+  preview:t=>{const ok=t.every(s=>/^-?\d+$/.test(s));return "\\begin{aligned}x&="+(ok?linTeX(t[0],t[1]):t[0]+"k+"+t[1])+",\\\\ y&="+(ok?linTeX(t[2],t[3]):t[2]+"k+"+t[3])+"\\quad(k\\text{ は整数})\\end{aligned}"},grade,
+  explain:"$"+eqTeX(A,B)+"=1$ ……①<br>$x="+x0+",\\ y="+y0+"$ は①の整数解の1つであり<div class='eqLine'>$"+A+"\\cdot"+pm(x0)+sB+b+"\\cdot"+pm(y0)+"=1$ ……②</div>①－②から　$"+A+par(xm)+sB+b+par(ym)+"=0$<br>すなわち　$"+A+par(xm)+"="+rhs+par(ym)+"$ ……③<br>③の右辺は "+b+" の倍数であるから，左辺も "+b+" の倍数である。<br>"+A+" と "+b+" は互いに素であるから，$"+xm+"$ は "+b+" の倍数である。<br>よって，$k$ を整数として　$"+xm+"="+b+"k$ と表される。<br>③に代入して　$"+A+"\\cdot"+b+"k="+rhs+par(ym)+"$　　よって　$"+ym+"="+d1+"k$<br>したがって，①のすべての整数解は<div class='eqLine'>$"+canon+"$（$k$ は整数）</div>"};
+ return q}
+
 // ===== 数学A 3学期02 ユークリッドの互除法、1次不定方程式（1）（確認テスト4・プリント304） =====
-const META={set:"MA-3-02-EUCLID",code:"E3-02",nq:3};
+// 互除法・不定方程式の部分は mAeq.js
+const META={set:"MA-3-02-EUCLID",code:"E3-02"};
+const F1=x=>(+x).toFixed(1),INK="#172033";
+// 長方形から正方形を取り除いていく図（プリントの 187×68 の例）
+function euclidFig(){const s=260/187,X=v=>20+v*s,Y=v=>20+v*s,R=(x,y,w,h,f)=>"<rect x='"+F1(X(x))+"' y='"+F1(Y(y))+"' width='"+F1(w*s)+"' height='"+F1(h*s)+"' fill='"+f+"' stroke='"+INK+"' stroke-width='1.5'/>";
+ let g=R(0,0,68,68,"#dbeafe")+R(68,0,68,68,"#dbeafe")+R(136,0,51,51,"#fde68a")+R(136,51,17,17,"#dcfce7")+R(153,51,17,17,"#dcfce7")+R(170,51,17,17,"#dcfce7")+"<rect x='20' y='20' width='260' height='"+F1(68*s)+"' fill='none' stroke='"+INK+"' stroke-width='2.5'/>";
+ const lab=[[150,12,"187"],[10,20+34*s,"68"],[X(34),Y(34),"68"],[X(102),Y(34),"68"],[X(161.5),Y(25.5),"51"],[X(178.5),Y(59.5)+0,"\\scriptstyle 17"]];
+ return "<div class='tri cfig' style='aspect-ratio:300/"+F1(40+68*s)+"'><svg viewBox='0 0 300 "+F1(40+68*s)+"' aria-hidden='true'>"+g+"</svg>"+lab.map(l=>"<span class='lb' style='left:"+F1(l[0]/300*100)+"%;top:"+F1(l[1]/(40+68*s)*100)+"%'>"+KX(l[2])+"</span>").join("")+"</div>"}
+// タイルの図。g を渡すと 1辺 g のタイルを敷き詰めた線をかく
+function tileFig(w,h,g){const W=300,s=240/h,H=w*s+50,x0=40,y0=30;let s_="<rect x='"+x0+"' y='"+y0+"' width='240' height='"+F1(w*s)+"' fill='"+(g?"#fef9c3":"#f8fafc")+"' stroke='"+INK+"' stroke-width='2.5'/>";
+ if(g){for(let i=1;i<h/g;i++)s_+="<line x1='"+F1(x0+i*g*s)+"' y1='"+y0+"' x2='"+F1(x0+i*g*s)+"' y2='"+F1(y0+w*s)+"' stroke='#a16207' stroke-width='1'/>";for(let j=1;j<w/g;j++)s_+="<line x1='"+x0+"' y1='"+F1(y0+j*g*s)+"' x2='"+(x0+240)+"' y2='"+F1(y0+j*g*s)+"' stroke='#a16207' stroke-width='1'/>";s_+="<rect x='"+x0+"' y='"+y0+"' width='"+F1(g*s)+"' height='"+F1(g*s)+"' fill='#fde047' stroke='#a16207' stroke-width='1.5'/>"}
+ const lab=[[160,14,"\\text{横 }"+h+"\\text{ cm}"],[18,y0+w*s/2,"\\text{縦}"],[18,y0+w*s/2+16,"\\scriptstyle "+w+"\\,\\mathrm{cm}"]];if(g)lab.push([x0+g*s/2,y0+g*s+12,"\\scriptstyle "+g]);
+ return "<div class='tri cfig' style='aspect-ratio:"+W+"/"+F1(H)+";width:min(320px,96%)'><svg viewBox='0 0 "+W+" "+F1(H)+"' aria-hidden='true'>"+s_+"</svg>"+lab.map(l=>"<span class='lb' style='left:"+F1(l[0]/W*100)+"%;top:"+F1(l[1]/H*100)+"%'>"+KX(l[2])+"</span>").join("")+"</div>"}
 const D={cards:[
 ["自然数 $a,\\ b\\ (a>b)$ について，$a$ を $b$ で割ったときの余りを $r$ とすると，$a$ と $b$ の最大公約数は何に等しいですか。","$a$ と $b$ の最大公約数は，<b>$b$ と $r$ の最大公約数に等しい</b>。<br>$a=bq+r$"],
-["2つの自然数 $a,\\ b\\ (a>b)$ の最大公約数を求める「ユークリッドの互除法（互除法）」の手順を答えなさい。","手順1　$a$ を $b$ で割ったときの余りを $r$ とする。<br>手順2　$r=0$ ならば，$b$ が $a$ と $b$ の最大公約数である。<br>　　　　$r>0$ ならば，$b$ を $a$，$r$ を $b$ として，手順1に戻る。"],
+["2つの自然数 $a,\\ b\\ (a>b)$ の最大公約数を求める「ユークリッドの互除法（互除法）」の手順を答えなさい。","手順1　$a$ を $b$ で割ったときの余りを $r$ とする。<br>手順2　$r=0$ ならば，$b$ が $a$ と $b$ の最大公約数である。<br>　　　　$r>0$ ならば，$b$ を $a$，$r$ を $b$ として，手順1に戻る。<br>（図：横 187，縦 68 の長方形から，できるだけ大きい正方形を取り除いていくと，最後は 1辺 17 の正方形で敷き詰められる）"+euclidFig()],
 ["279 と 217 の最大公約数を，互除法で求めなさい。","$279=217\\cdot1+62$<br>$217=62\\cdot3+31$<br>$62=31\\cdot2+0$<br>よって，最大公約数は <b>31</b> です。"],
 ["方程式 $ax+by=c$ を成り立たせる整数 $x,\\ y$ の組を何といいますか。また，それを求めることを何といいますか。","この方程式の<b>整数解</b>といいます。整数解を求めることを，<b>1次不定方程式</b>を解くといいます。"],
 ["$a,\\ b,\\ c$ が整数で，$a$ と $b$ が互いに素であるとき，$ac$ が $b$ の倍数ならば，何がいえますか。","<b>$c$ は $b$ の倍数</b>である。"],
@@ -154,33 +236,16 @@ sets:[
 {id:"B",e:[[391,253],[1421,348]],eq:[3,-7],p:[5,2],tile:[120,168]},
 {id:"C",e:[[589,418],[1036,333]],eq:[4,-7],p:[2,1],tile:[180,252]},
 {id:"D",e:[[399,231],[1763,344]],eq:[5,-2],p:[1,2],tile:[192,240]}]};
-function chain(a,b){const r=[];while(b){r.push([a,b,Math.floor(a/b),a%b]);[a,b]=[b,a%b]}return{steps:r,g:a}}
-function chainTeX(a,b){return chain(a,b).steps.map(([x,y,q,r])=>"$"+x+"="+y+"\\cdot"+q+"+"+r+"$").join("<br>")}
-function euWhy(a,b){const c=chain(a,b),rs=c.steps.map(s=>s[3]).filter(r=>r&&r!==c.g),qs_=c.steps.map(s=>s[2]);return x=>{if(rs.includes(x))return "まだ余りが 0 になっていません。手順2：$r>0$ ならば，$b$ を $a$，$r$ を $b$ として手順1に戻ります。";if(qs_.includes(x)&&x!==c.g)return "商ではありません。余りが 0 になったときの，割る数 $b$ が最大公約数です。";if(x>0&&a%x===0&&b%x===0)return x+" は公約数ですが，最大ではありません。余りが 0 になるまで互除法を続けましょう。";return "互除法で，余りが 0 になるまで割り算をくり返しましょう。"}}
-const pm=n=>n<0?"("+n+")":String(n);
-function eqTeX(A,B){return (A===1?"":A)+"x"+(B<0?"-":"+")+(Math.abs(B)===1?"":Math.abs(B))+"y"}
-// x=pk+q の形の TeX（入力の途中は □ のまま）
-function linTeX(p,q){const num=s=>/^-?\d+$/.test(s);const pk=num(p)?(p==="1"?"":p==="-1"?"-":p==="0"?"0":p):p;const qq=num(q)?(q.startsWith("-")?q:"+"+q):"+"+q;return pk+"k"+qq}
-function genQ(s){const[A,B]=s.eq,[x0,y0]=s.p,b=-B,canon=["x="+linTeX(String(b),String(x0)),"y="+linTeX(String(A),String(y0))].join(",\\ ");
- const grade=v=>{const[p,q,r,t]=v.map(Number),why=[];const part=A*q+B*t===1,dir=(p===b&&r===A)||(p===-b&&r===-A);
-  if(!part)why.push("$k=0$ とすると $x="+q+",\\ y="+t+"$ ですが，$"+A+"\\cdot"+pm(q)+(B<0?"-":"+")+Math.abs(B)+"\\cdot"+pm(t)+"="+(A*q+B*t)+"$ となり，1 になりません。");
-  if(!dir){if(A*p+B*r===0&&p!==0)why.push("$k$ の係数が大きすぎて，整数解の一部しか表せていません。");else if((p===b&&r===-A)||(p===-b&&r===A))why.push("$y$ の $k$ の係数の符号を確かめましょう。");else if(Math.abs(p)===A&&Math.abs(r)===b)why.push("$x$ の $k$ の係数と $y$ の $k$ の係数が入れかわっています。");else why.push("$x-"+pm(q)+"$ は "+b+" の倍数になります。$k$ の係数を確かめましょう。")}
-  const ok=part&&dir;return{res:[ok,ok,ok,ok],why,extra:ok&&!(p===b&&q===x0&&r===A&&t===y0)?"この書き方も正解です。プリントの形では $"+canon+"$ です。":""}};
- return{kind:"num",label:"第2問",name:"整数解",points:3,score:"all",lead:"次の方程式の整数解をすべて求めよ。<div class='eqBig'>$"+eqTeX(A,B)+"=1$</div>",sub:"$x=\\square k+\\square,\\ y=\\square k+\\square$（$k$ は整数）の □ に入る整数を答える。□ には負の数も入る。",memo:"まず，整数解を1つ見つけましょう（$x$ に 1, 2, 3, …… を入れてみる）。",
-  fields:[{lab:"$x$ の $k$ の係数",name:"x の k の係数",type:"int",ans:String(b)},{lab:"$x$ の定数",name:"x の定数",type:"int",ans:String(x0)},{lab:"$y$ の $k$ の係数",name:"y の k の係数",type:"int",ans:String(A)},{lab:"$y$ の定数",name:"y の定数",type:"int",ans:String(y0)}],cols:2,
-  preview:t=>"\\begin{aligned}x&="+t[0]+"k+"+t[1]+",\\\\ y&="+t[2]+"k+"+t[3]+"\\quad(k\\text{ は整数})\\end{aligned}",grade,
-  explain:"$"+eqTeX(A,B)+"=1$ ……①<br>$x="+x0+",\\ y="+y0+"$ は①の整数解の1つであり<br>$"+A+"\\cdot"+x0+"-"+b+"\\cdot"+y0+"=1$ ……②<br>①－②から　$"+A+"(x-"+x0+")-"+b+"(y-"+y0+")=0$<br>すなわち　$"+A+"(x-"+x0+")="+b+"(y-"+y0+")$ ……③<br>"+A+" と "+b+" は互いに素であるから，$x-"+x0+"$ は "+b+" の倍数である。<br>よって，$k$ を整数として　$x-"+x0+"="+b+"k$ と表される。<br>③に代入して　$"+A+"\\cdot"+b+"k="+b+"(y-"+y0+")$　　よって　$y-"+y0+"="+A+"k$<br>したがって，①のすべての整数解は<br>$"+canon+"$（$k$ は整数）"}}
-// 答えの欄の表示：確定した値は linTeX で整える
-function prettyPreview(q){const f=q.preview;q.preview=t=>{const ok=t.every(s=>/^-?\d+$/.test(s));return ok?"\\begin{aligned}x&="+linTeX(t[0],t[1])+",\\\\ y&="+linTeX(t[2],t[3])+"\\quad(k\\text{ は整数})\\end{aligned}":f(t)};return q}
 function tileWhy(w,h){const g=gcd(w,h),l=lcm(w,h);return x=>{if(x<=0)return "正の整数で答えましょう。";if(x===l)return "それは最小公倍数です。タイルの1辺は，縦と横の長さの両方を割り切る数（公約数）です。";if(w%x===0&&h%x===0)return x+" cm のタイルでも敷き詰められますが，もっと大きくできます。";return (w%x?w:h)+" cm は "+x+" cm で割り切れないので，すき間ができます。"}}
 function buildQs(s){const[e1,e2]=s.e,[w,h]=s.tile,g=gcd(w,h);
  const q1={kind:"num",label:"第1問",name:"互除法",points:4,score:"each",lead:"次の2つの自然数の最大公約数を互除法で求めよ。",memo:"手順1・手順2 にしたがって，「$a=bq+r$」の形の式を余りが 0 になるまで書きましょう。",
   fields:[e1,e2].map((p,i)=>({lab:"("+(i+1)+")　$"+p[0]+",\\ "+p[1]+"$",name:"("+(i+1)+")",type:"int",ans:String(chain(p[0],p[1]).g),pts:2,why:euWhy(p[0],p[1])})),cols:2,
-  explain:"手順1　$a$ を $b$ で割ったときの余りを $r$ とする。<br>手順2　$r=0$ ならば，$b$ が最大公約数。$r>0$ ならば，$b$ を $a$，$r$ を $b$ として手順1に戻る。"+[e1,e2].map((p,i)=>"<div class='eqLine'>("+(i+1)+")<br>"+chainTeX(p[0],p[1])+"<br>最大公約数は　"+chain(p[0],p[1]).g+"</div>").join("")};
- const q3={kind:"num",label:"第3問",name:"タイル",points:3,score:"each",lead:"縦 "+w+" cm，横 "+h+" cm の長方形の場所に，1辺の長さ $a$ cm の正方形のタイルをすき間なく敷き詰めたい。タイルをできるだけ大きくするには，$a$ の値をいくらにすればよいか。ただし，$a$ は整数とする。",memo:"タイルの1辺は，縦の長さも横の長さも割り切る数です。",
+  explain:"手順1　$a$ を $b$ で割ったときの余りを $r$ とする。<br>手順2　$r=0$ ならば，$b$ が最大公約数。$r>0$ ならば，$b$ を $a$，$r$ を $b$ として手順1に戻る。"+[e1,e2].map((p,i)=>"<div class='eqLine'>("+(i+1)+")</div>"+chainTeX(p[0],p[1])+"最大公約数は　"+chain(p[0],p[1]).g).join("")};
+ const q2=genQ(s.eq[0],s.eq[1],s.p[0],s.p[1],"第2問",3,null,"まず，整数解を1つ見つけましょう（$x$ に 1, 2, 3, …… を入れてみる）。");
+ const q3={kind:"num",label:"第3問",name:"タイル",points:3,score:"each",lead:"縦 "+w+" cm，横 "+h+" cm の長方形の場所に，1辺の長さ $a$ cm の正方形のタイルをすき間なく敷き詰めたい。タイルをできるだけ大きくするには，$a$ の値をいくらにすればよいか。ただし，$a$ は整数とする。",fig:tileFig(w,h),memo:"タイルの1辺は，縦の長さも横の長さも割り切る数です。",
   fields:[{lab:"$a=$",name:"a",type:"int",ans:String(g),pts:3,why:tileWhy(w,h)}],cols:1,
-  explain:"タイルをできるだけ大きくするには，1辺の長さを "+w+" と "+h+" の最大公約数にすればよい。<br>$"+w+"="+facTeX(factor(w))+",\\ \\ "+h+"="+facTeX(factor(h))+"$<br>よって，"+w+" と "+h+" の最大公約数は　$"+facTeX(factor(g))+"="+g+"$<br>したがって　$a="+g+"$"};
- return[q1,prettyPreview(genQ(s)),q3]}
+  explain:"タイルをできるだけ大きくするには，1辺の長さを "+w+" と "+h+" の最大公約数にすればよい。<br>$"+w+"="+facTeX(factor(w))+",\\ \\ "+h+"="+facTeX(factor(h))+"$<br>よって，"+w+" と "+h+" の最大公約数は　$"+facTeX(factor(g))+"="+g+"$<br>したがって　$a="+g+"$（縦に "+(w/g)+" 枚，横に "+(h/g)+" 枚）"+tileFig(w,h,g)};
+ return[q1,q2,q3]}
 
 const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
 let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
