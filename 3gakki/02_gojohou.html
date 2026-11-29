@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数学A 3学期02 ユークリッドの互除法、1次不定方程式（1）</title>
+<link rel="stylesheet" href="../katex/katex.min.css"><script src="../katex/katex.min.js"></script>
+<style>
+:root{--navy:#102b62;--blue:#2563eb;--bg:#f5f7fb;--ink:#1f2937;--line:#d8dee9;--ok:#047857;--ng:#b91c1c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.65}header{background:var(--navy);color:white;padding:18px 14px;border-bottom:6px solid #93c5fd}.wrap{max-width:900px;margin:0 auto;padding:0 14px}h1{margin:0;font-size:clamp(1.15rem,3vw,1.8rem)}header p{margin:.3rem 0 0;color:#dbeafe}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(15,23,42,.06);margin:14px 0}h2{font-size:1.24rem;margin:0 0 12px;border-left:7px solid var(--blue);padding-left:10px}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:720px){.grid{grid-template-columns:1fr}.btnrow{flex-direction:column}.btn{width:100%}}label{display:block;font-weight:800;margin-bottom:4px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:1rem;background:white}.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:900;font-size:1rem;cursor:pointer;min-height:46px}.primary{background:var(--blue);color:white}.secondary{background:#e5e7eb;color:#111827}.btn:disabled{opacity:.55}.note{color:#64748b;font-size:.89rem}.meter{height:11px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:8px 0 12px}.bar{height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#1d4ed8)}.pill{display:inline-flex;padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1e40af;font-weight:900;font-size:.85rem}.prompt,.question{font-size:1.14rem;font-weight:900;margin:12px 0}.question{font-weight:800}.answer{background:#ecfdf5;border-left:6px solid var(--ok);padding:10px;border-radius:8px;font-weight:800}.qHead{display:flex;justify-content:space-between;font-weight:900;color:#334155}.feedback{border-radius:10px;padding:11px;margin-top:12px;font-weight:800}.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.ng{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}.part{background:#fff8ce;color:#6b5500;border:1px solid #efd86a}.result{border:2px solid #1d4ed8;background:#fff;padding:10px;border-radius:14px;max-width:720px;margin:0 auto}.result h2{border-left:0;padding-left:0;text-align:center;font-size:clamp(1rem,3.4vw,1.32rem);margin:0 0 4px}.bigScore{text-align:center;color:#1d4ed8;font-size:clamp(1.5rem,7vw,2.1rem);font-weight:900;line-height:1.1}.resultGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}.resultItem{border:1px solid #dbeafe;border-radius:8px;padding:5px 7px;background:#f8fbff;min-height:37px}.resultItem b{display:block;color:#475569;font-size:clamp(.66rem,2.3vw,.78rem);line-height:1.15}.resultItem span{font-size:clamp(.8rem,2.7vw,.96rem);font-weight:900;line-height:1.2;overflow-wrap:anywhere}details{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px;margin-top:9px}footer{text-align:center;color:#64748b;font-size:.84rem;padding:18px}@media(max-width:560px){#result.card{padding:7px}.result{padding:8px}#quiz.card{padding:10px;margin:8px 0}#quiz .question{font-size:1rem;line-height:1.45;margin:8px 0}#quiz .meter{margin:5px 0 8px}}
+/* Coin experiment table as small cells (tap to mark) */
+.freqBox{margin:10px 0 4px;padding:8px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.freqLegend{font-size:.82rem;color:#475569;font-weight:700;margin-bottom:6px}.freqGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}.fc{position:relative;display:flex;flex-direction:column;align-items:stretch;border:1px solid #94a3b8;border-radius:7px;background:#fff;overflow:hidden;font:inherit;color:var(--ink);padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.fc span{display:block;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:800;line-height:1.5}.fc .k{background:#eef2f7;border-bottom:1px solid #cbd5e1;font-size:.88rem}.fc .f{font-size:1rem}.fc.total{cursor:default;background:#f1f5f9}.fc.marked{background:#fff7ed;border-color:#f59e0b}.fc.marked .k{background:#fde7c7}.fc.marked::after{content:"✓";position:absolute;right:2px;bottom:0;font-size:.7rem;color:#b45309;font-weight:900}.markTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}.markReset{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;min-height:38px}.memoHint{margin:8px 0 0;padding:8px 10px;background:#fff8ce;border:1px solid #efd86a;border-radius:9px;font-size:.92rem;font-weight:700}.lead{font-weight:700;font-size:1rem;line-height:1.7}.sub{margin:10px 0 0;padding:8px 10px;border-left:5px solid var(--blue);background:#eff6ff;border-radius:6px}
+/* Choice buttons */
+.choiceBox{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}.choiceBtn{min-height:54px;border:2px solid #94a3b8;border-radius:10px;background:#f8fafc;color:var(--ink);font:inherit;font-weight:800;font-size:.98rem;text-align:left;padding:8px 12px;line-height:1.4;touch-action:manipulation}.choiceBtn.on{border-color:var(--blue);outline:3px solid #bfdbfe;background:#fff}.choiceBtn.good{border-color:var(--ok);background:#ecfdf5}.choiceBtn.bad{border-color:var(--ng);background:#fef2f2}
+/* Responsive quiz workspace and stable pen memo */
+.quizWorkspace{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.quizWorkspace>*{min-width:0}.quickTools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.quickTools .btn{padding:9px 13px}.memoTools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:0}.memoTools button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 10px;min-height:38px}.memoBox{position:relative;border:2px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff}.memo{display:block;width:100%;height:230px;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}.memoStatus{font-size:.82rem;color:#64748b;margin:4px 0 8px}.landscapeHint{display:none}
+@media (orientation:landscape) and (min-width:760px){.wrap{max-width:1180px}.quizWorkspace{grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);align-items:start;column-gap:18px}.problemPane{grid-column:1;grid-row:1}.problemPaneInner{position:sticky;top:8px}.entryPane{grid-column:2;grid-row:1}.memoAreaBlock{grid-column:1/-1}.feedbackBlock{grid-column:1/-1}.landscapeHint{display:inline}}
+@media (orientation:portrait), (max-width:759px){.problemPane{order:1}.memoAreaBlock{order:2}.entryPane{order:3}.feedbackBlock{order:4}.quickTools .btn{flex:1 1 150px}}
+/* Numeric answer entry (several fields) */
+.entryPane.keys-hidden .inputKeys{display:none}.fields{display:grid;grid-template-columns:repeat(var(--nf),minmax(0,1fr));gap:6px;margin:8px 0 4px}.field{min-width:0;min-height:66px;border:2px solid #94a3b8;border-radius:10px;background:#f8fafc;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}.field .fl{font-size:.82rem;font-weight:800;color:#475569;line-height:1.15;text-align:center}.field .fv{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(1.15rem,4.5vw,1.55rem);font-weight:800;line-height:1.2;overflow-wrap:anywhere}.field .fu{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-size:.85rem;margin-left:.25em}.field.on{border-color:var(--blue);outline:3px solid #bfdbfe;background:#fff}.field.good{border-color:var(--ok);background:#ecfdf5}.field.bad{border-color:var(--ng);background:#fef2f2}.fields.readonly .field{cursor:default}.dotChar{color:#dc2626;font-weight:900;padding:0 .04em}.inputMsg{min-height:1.4em;margin:2px 0 8px;color:#b45309;font-weight:800;font-size:.92rem}.inputKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.inputKey{min-height:52px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-weight:900;font-size:1.15rem;color:var(--ink);touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.inputKey.action{font-size:.95rem;background:#f1f5f9}.inputKey.wide{grid-column:span 2}.dotKey{font-size:1.9rem;line-height:.7;color:#dc2626}.keySub{font-size:.68rem;color:#475569;font-weight:700;margin-top:3px}.entryPane .btnrow{margin-top:12px}.hl{color:#dc2626}.katex{font-size:1.1em}.fbList{margin:6px 0;padding-left:1.2em}.why{display:block;font-size:.9rem;color:#92400e}.eqLine{margin:8px 0}
+.field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
+.tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
+.trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
+.fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
+.ladder{border-collapse:collapse;margin:4px 0 4px 1.4em}.ladder td{padding:0 6px;font-family:"Times New Roman",serif;font-size:1.1rem;line-height:1.5}.ladder td.lp{text-align:right}.ladder td.lb2{border-left:2px solid #334155;border-bottom:2px solid #334155}.ladder td.lr{padding-left:8px}
+</style></head><body>
+<header><div class="wrap"><h1>数学A　ユークリッドの互除法、1次不定方程式（1）</h1><p>Active Recall + 確認小テスト</p></div></header><main class="wrap">
+<section class="card" id="start"><h2>開始前の入力</h2><div class="grid"><div><label for="name">氏名</label><input id="name" placeholder="例：千葉 太郎"></div><div><label for="cls">クラス</label><select id="cls"><option value="">選択してください</option><option>M</option><option>E</option><option>I</option><option>C</option></select></div><div><label for="no">番号</label><input id="no" inputmode="numeric" placeholder="例：12"></div></div><div class="btnrow"><button class="btn primary" id="startBtn">開始する</button></div></section>
+<section class="card hidden" id="recall"><h2>1. Active Recall</h2><p>問いを見て、答えを頭の中またはメモで思い出してから「答えを見る」を押してください。</p><div class="meter"><div class="bar" id="rbar"></div></div><span class="pill" id="rcount"></span><div class="prompt" id="rprompt"></div><div class="answer hidden" id="ranswer"></div><div class="btnrow"><button class="btn primary" id="showBtn">答えを見る</button><button class="btn secondary" id="nextRBtn">次へ</button></div></section>
+<section class="card hidden" id="quizIntro"><h2>2. 確認小テスト</h2><p>確認テスト4と同じ形の問題を3つ出題します。配点は、第1問（互除法）各2点、第2問（1次不定方程式）3点、第3問（タイル）3点で、合計10点です。</p><p>得点率80％以上をS評価とし、この単元の授業プリント提出免除の対象とします。</p><p><b>問題が表示されたら、メモ欄を使って自分で考えてください。答えたら「答えを確認」を押してください。</b></p><ul><li>答えは数字のボタンで入力します。負の数は「−」を先に押します。入力欄をタップして選び、「次の欄へ」で次の欄に移れます。</li><li>第2問は、<span data-tex="x=\square k+\square,\ y=\square k+\square"></span> の4つの □ に整数を入れます。4つすべて合って3点です。同じ整数解の全体を表していれば、プリントと違う書き方でも正解です。</li></ul><p class="note">確かめてある4セットから出題します。問題の順番は決まっています。</p><div class="btnrow"><button class="btn primary" id="quizBtn">小テストを始める</button></div></section>
+<section class="card hidden" id="quiz"><div class="qHead"><span id="qnum"></span><span id="scoreNow">0 / 10点</span></div><div class="meter"><div class="bar" id="qbar"></div></div><div class="quizWorkspace"><div class="problemPane"><div class="problemPaneInner"><div class="question" id="question"></div><div class="quickTools"><button class="btn secondary" id="memoToggle">✏️ メモを開く</button></div><p class="note landscapeHint">横画面では、問題を左、解答欄と入力ボタンを右に表示します。</p></div></div><section id="memoArea" class="memoAreaBlock hidden"><div class="memoTools"><b>手書きメモ</b><button data-pen="#172033" data-w="3">黒</button><button data-pen="#d22f2f" data-w="3">赤</button><button data-pen="#2468d2" data-w="3">青</button><button data-pen="#fff" data-w="18">消しゴム</button><button id="undoMemo">1つ戻す</button><button id="clearMemo">全消去</button></div><p class="memoStatus">Apple Pencil・Androidペン・指・マウスに対応。描画中はメモ欄内のスクロールを止めます。</p><div class="memoBox"><canvas id="memo" class="memo"></canvas></div></section><div class="entryPane" id="entryPane"><div class="preview hidden" id="preview"></div><div class="fields" id="fields" aria-label="解答入力欄"></div><div class="choiceBox hidden" id="choiceBox"></div><p class="inputMsg" id="inputMsg" role="status"></p><div class="inputKeys" id="inputKeys"></div><div class="btnrow"><button class="btn primary" id="ansBtn">答えを確認</button><button class="btn secondary" id="clearInputBtn">入力をすべて消す</button><button class="btn secondary" id="keyToggle">入力ボタンを隠す</button></div></div><div class="feedbackBlock"><div class="feedback hidden" id="fb"></div><div class="btnrow"><button class="btn secondary hidden" id="nextQBtn">次の問題へ</button></div></div></div></section>
+<section class="card hidden" id="result"><div class="result"><h2>数学A　ユークリッドの互除法、1次不定方程式（1）　結果</h2><div class="bigScore" id="big"></div><div class="resultGrid"><div class="resultItem"><b>氏名</b><span id="rn"></span></div><div class="resultItem"><b>クラス・番号</b><span id="rcn"></span></div><div class="resultItem"><b>正答率</b><span id="rr"></span></div><div class="resultItem"><b>評価</b><span id="rg"></span></div><div class="resultItem"><b>挑戦回数</b><span id="ra"></span></div><div class="resultItem"><b>完了日時</b><span id="rt"></span></div><div class="resultItem"><b>セットID</b><span id="setView"></span></div><div class="resultItem"><b>確認コード</b><span id="rcode"></span></div></div><div id="sGuide" class="answer" style="margin-top:12px;text-align:center"></div><p class="note" style="text-align:center;margin:5px 0 0">この画面をスクリーンショットして提出してください。</p></div><details><summary>解答履歴を見る</summary><div id="review"></div></details><div class="btnrow"><button class="btn primary" id="retryBtn">もう一度挑戦する</button></div></section>
+</main><footer>数学A 確認用教材 / 1ファイルHTML</footer>
+<script>
+// ===== 共通の部分（3学期の小テスト。画面は 19_kasetsukentei.html と同じ） =====
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function KX(t){return katex.renderToString('\\displaystyle '+t,{throwOnError:false})}
+function tx(s){return String(s).replace(/\$([^$]+)\$/g,(_,t)=>KX(t))}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a}
+function lcm(a,b){return a/gcd(a,b)*b}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true}
+function factor(n){const r=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}if(n>1)r.push([n,1]);return r}
+function facTeX(f){return f.map(([p,e])=>e>1?p+'^{'+e+'}':String(p)).join('\\cdot ')}
+function sqfree(n){for(let i=2;i*i<=n;i++)if(n%(i*i)===0)return false;return true}
+const SQ='{\\color{#0764e8}\\square}',SQG='{\\color{#9aa8bb}\\square}';
+
+// ---- 答えの欄の種類 ----
+// int：整数（「−」は最初に押す）
+// sq ：根号をふくむ分数。入力の文字列は「2√7/8」の形（√ のあとの数字は √ の中、／ のあとは分母）
+// fac：素因数分解。入力の文字列は「2^2・3・7」の形
+const T={
+int:{keys:['7','8','9','4','5','6','1','2','3','−','0','⌫','clr','next'],
+ press(v,k){if(/^\d$/.test(k)){if(v==='0')return k;if(v==='-0')return '-'+k;return v.replace('-','').length<7?v+k:v}if(k==='−')return v===''?'-':v;return v},
+ tex(v){return v===''?'':v==='-'?'-'+SQ:v},
+ ok(v){return /^-?\d+$/.test(v)}},
+sq:{keys:['7','8','9','4','5','6','1','2','3','0','√','/','⌫','clr','next'],
+ press(v,k){const den=v.includes('/'),cur=den?v.slice(v.indexOf('/')+1):v;if(v.length>=10)return v;if(/^\d$/.test(k))return v+k;if(k==='√')return cur.includes('√')?v:v+'√';if(k==='/')return(den||v===''||v.endsWith('√'))?v:v+'/';return v},
+ tex(v){if(v==='')return '';const pt=s=>{const i=s.indexOf('√'),c=i<0?s:s.slice(0,i),r=i<0?null:s.slice(i+1),t=c+(r===null?'':'\\sqrt{'+(r===''?SQ:r)+'}');return t===''?SQ:t};if(!v.includes('/'))return pt(v);const[n,d]=v.split('/');return '\\dfrac{'+pt(n)+'}{'+pt(d)+'}'},
+ ok(v){return !!sqParse(v)}},
+fac:{keys:['7','8','9','4','5','6','1','2','3','0','^','・','⌫','clr','next'],
+ press(v,k){const seg=v.split('・').pop();if(v.length>=18)return v;if(/^\d$/.test(k))return v+k;if(k==='^')return(seg===''||seg.includes('^'))?v:v+'^';if(k==='・')return(v===''||/[\^・]$/.test(v))?v:v+'・';return v},
+ tex(v){if(v==='')return '';return v.split('・').map(s=>{if(s==='')return SQ;const[b,e]=s.split('^');return(b===''?SQ:b)+(e===undefined?'':'^{'+(e===''?SQ:e)+'}')}).join('\\cdot ')},
+ ok(v){return /^\d+(\^\d+)?(・\d+(\^\d+)?)*$/.test(v)}}
+};
+function sqParse(v){const m=/^(\d*)(?:√(\d+))?(?:\/(\d*)(?:√(\d+))?)?$/.exec(v);if(!m)return null;const[,a,b,c,d]=m,den=v.includes('/');if(a===''&&b===undefined)return null;if(den&&c===''&&d===undefined)return null;
+ const u={a:a===''?1:+a,aw:a,b:b===undefined?1:+b,br:b!==undefined,c:den?(c===''?1:+c):1,cw:den?c:'',d:d===undefined?1:+d,dr:d!==undefined,den};if(u.c===0||u.d===0||u.b===0)return null;return u}
+// 値の2乗を [分子, 分母] で表す（三角比の値はすべて正）
+function sq2(u){return[u.a*u.a*u.b,u.c*u.c*u.d]}
+function same(p,q){return p[0]*q[1]===q[0]*p[1]}
+function sqIssues(u){const r=[];
+ if((u.br&&(u.b===1||!sqfree(u.b)))||(u.dr&&(u.d===1||!sqfree(u.d))))r.push('$\\sqrt{\\ \\ }$ の中の数を，できるだけ小さい自然数にしましょう（例：$\\sqrt{8}=2\\sqrt{2}$）。');
+ if((u.br&&u.aw==='1')||(u.dr&&u.cw==='1'))r.push('$\\sqrt{\\ \\ }$ の前の 1 は書きません。');
+ if(u.den&&u.cw==='1'&&!u.dr)r.push('分母の 1 は書きません。');
+ if(u.den&&gcd(u.a,u.c)>1)r.push('約分しましょう。');
+ if(u.br&&u.dr&&gcd(u.b,u.d)>1)r.push('$\\sqrt{\\ \\ }$ の中どうしも約分できます。');
+ if(/^0\d/.test(u.aw)||/^0\d/.test(u.cw))r.push('数の先頭に 0 は付けません。');
+ return r}
+function facCheck(v,N){const f=v.split('・').map(s=>{const[b,e]=s.split('^');return{p:+b,e:e===undefined?1:+e,ew:e}});let prod=1;f.forEach(x=>{prod*=Math.pow(x.p,x.e)});
+ if(prod!==N)return '$'+T.fac.tex(v)+'$ を計算すると '+prod+' になり，'+N+' になりません。';
+ const np=f.find(x=>!isPrime(x.p));if(np)return np.p+' は素数ではありません。素数だけの積になるまで分解しましょう。';
+ const ps=f.map(x=>x.p);if(new Set(ps).size<ps.length)return '同じ素数は，$2^2$ のように累乗の形にまとめましょう。';
+ if(f.some(x=>x.ew!==undefined&&x.e<=1))return '指数の 1 は書きません（$7^1$ は $7$ と書きます）。';
+ return ''}
+function checkField(f,v){
+ if(f.type==='int'){const ok=+v===+f.ans;return{ok,why:ok?'':(f.why?f.why(+v):'')}}
+ if(f.type==='sq'){const u=sqParse(v),w=sqParse(f.ans);if(same(sq2(u),sq2(w))){const is=sqIssues(u);return{ok:!is.length,why:is.join('')}}const a=(f.alt||[]).find(x=>same(sq2(u),x.v));return{ok:false,why:a?a.m:(f.why||'')}}
+ if(f.type==='fac'){const w=facCheck(v,f.N);return{ok:!w,why:w}}
+ return{ok:false,why:''}}
+
+// ---- 画面の処理 ----
+let st={},attempt=0,ri=0,qs=[],qi=0,score=0,hist=[],activeSet=null,SET="",lastSet=-1,deck=[];let vals=[],active=0,keysVisible=true,locked=false,order=[];
+function start(){const n=$("#name").value.trim(),c=$("#cls").value,no=$("#no").value.trim();if(!n||!c||!no)return alert("氏名、クラス、番号を入力してください。");st={name:n,cls:c,no};ri=0;$("#start").classList.add("hidden");$("#recall").classList.remove("hidden");showR()}
+function showR(){const r=D.cards[ri];$("#rcount").textContent=(ri+1)+" / "+D.cards.length;$("#rprompt").innerHTML=tx(r[0]);$("#ranswer").innerHTML=tx(r[1]);$("#ranswer").classList.add("hidden");$("#showBtn").disabled=false;$("#rbar").style.width=(ri/D.cards.length*100)+"%";$("#nextRBtn").textContent=ri>=D.cards.length-1?"小テストへ進む":"次へ"}
+function revealR(){$("#ranswer").classList.remove("hidden");$("#showBtn").disabled=true}
+function nextR(){if(ri>=D.cards.length-1){$("#recall").classList.add("hidden");$("#quizIntro").classList.remove("hidden");scrollTo(0,0);return}ri++;showR()}
+function chooseSet(){if(!deck.length){deck=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}if(deck[0]===lastSet)[deck[0],deck[1]]=[deck[1],deck[0]]}lastSet=deck.shift();activeSet=D.sets[lastSet]}
+function startQ(){attempt++;chooseSet();SET=META.set+"-"+activeSet.id;qs=buildQs(activeSet);qi=0;score=0;hist=[];$("#quizIntro").classList.add("hidden");$("#quiz").classList.remove("hidden");showQ()}
+function setMsg(t){$("#inputMsg").innerHTML=t?tx(t):""}
+function texOf(q,i,v){return T[q.fields[i].type].tex(v)}
+function fieldBtn(q,i,res){const f=q.fields[i],t=texOf(q,i,vals[i]);return "<button type='button' class='field"+(f.type!=='int'?" tall":"")+(!locked&&i===active?" on":"")+(res?(res[i]?" good":" bad"):"")+"' data-f='"+i+"' aria-label='"+esc(f.name)+"'><span class='fl'>"+tx(f.lab)+"</span><span class='fv'>"+KX(t||(i===active&&!locked?SQ:SQG))+(f.unit?"<span class='fu'>"+f.unit+"</span>":"")+"</span></button>"}
+function previewTeX(q){return q.preview(vals.map((v,i)=>texOf(q,i,v)||(i===active&&!locked?SQ:SQG)))}
+function renderEntry(res){const q=qs[qi],num=q.kind==="num",box=$("#fields");
+ if(!num){box.className="fields hidden";$("#preview").className="preview hidden";$("#choiceBox").classList.remove("hidden");$("#choiceBox").innerHTML=order.map(c=>"<button type='button' class='choiceBtn"+(vals[0]===c?(res?(res[0]?" good":" bad"):" on"):"")+(res&&!res[0]&&c===q.ans[0]?" good":"")+"' data-c='"+esc(c)+"'"+(locked?" disabled":"")+">"+esc(c)+"</button>").join("");return}
+ $("#choiceBox").classList.add("hidden");
+ if(q.table){box.className="fields tableMode"+(locked?" readonly":"");box.innerHTML=q.table(i=>fieldBtn(q,i,res))}
+ else{box.className="fields"+(locked?" readonly":"");box.style.setProperty("--nf",q.cols||q.fields.length);box.innerHTML=q.fields.map((f,i)=>fieldBtn(q,i,res)).join("")}
+ const pv=$("#preview");if(q.preview){pv.className="preview";pv.innerHTML=KX(previewTeX(q))}else pv.className="preview hidden";
+ if(!locked)buildInputKeys()}
+const KL={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ →","√":"√<span class='keySub'>ルート</span>","/":"<span class='fracKey'>／</span><span class='keySub'>分数</span>","^":"<span><i>a</i><sup>□</sup></span><span class='keySub'>累乗</span>","・":"<span>・</span><span class='keySub'>かける</span>","−":"<span>−</span><span class='keySub'>マイナス</span>"};
+const KA={"⌫":"1字削除","clr":"この欄を消す","next":"次の欄へ","√":"ルート","/":"分数","^":"累乗","・":"かける","−":"マイナス"};
+function buildInputKeys(){const q=qs[qi],ks=T[q.fields[active].type].keys,wide=ks.length%3===2;$("#inputKeys").innerHTML=ks.map(k=>"<button type='button' class='inputKey"+(["⌫","clr","next"].includes(k)?" action":"")+(k==="next"&&wide?" wide":"")+"' data-k='"+k+"' aria-label='"+(KA[k]||k)+"'>"+(KL[k]||k)+"</button>").join("")}
+function showQ(){const q=qs[qi],isNum=q.kind==="num";locked=false;vals=isNum?q.fields.map(()=>""):[""];active=0;order=isNum?[]:(q.fixed?[...q.options]:shuffle(q.options));$("#qnum").textContent=(qi+1)+" / "+qs.length+"　"+q.label+"（"+q.points+"点）";$("#scoreNow").textContent=score+" / 10点";$("#qbar").style.width=(qi/qs.length*100)+"%";$("#question").innerHTML="<div class='lead'>"+tx(q.lead)+"</div>"+(q.fig||"")+(q.sub?"<p class='sub'>"+tx(q.sub)+"</p>":"")+(q.memo?"<p class='memoHint'>"+tx("メモの使い方："+q.memo)+"</p>":"");$("#fb").className="feedback hidden";$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示";$("#inputKeys").classList.toggle("hidden",!isNum);$("#keyToggle").classList.toggle("hidden",!isNum);$("#clearInputBtn").classList.toggle("hidden",!isNum);$("#ansBtn").classList.remove("hidden");$("#nextQBtn").classList.add("hidden");setMsg("");renderEntry();resetMemo();scrollTo({top:0,behavior:"smooth"})}
+function pressKey(k){const q=qs[qi];if(locked||q.kind!=="num")return;setMsg("");const f=q.fields[active],ty=T[f.type];let v=vals[active];
+ if(k==="⌫")v=v.slice(0,-1);else if(k==="clr")v="";else if(k==="next"){active=(active+1)%vals.length;renderEntry();return}
+ else{const nv=ty.press(v,k);if(nv===v)setMsg(k==="√"?"√ は、分子と分母にそれぞれ1つまでです。":k==="/"?"「分数」は、分子を入れてから1回だけ押せます。":k==="^"?"「累乗」は、素数を入れてから押します。":k==="・"?"「・」は、数を入れてから押します。":k==="−"?"「−」は、数より先に押します。":"これ以上は入力できません。");v=nv}
+ vals[active]=v;renderEntry()}
+function ansTeX(q,list){return q.preview?KX(q.preview(list.map((v,i)=>texOf(q,i,v)))):q.fields.map((f,i)=>tx(f.lab)+" "+KX(texOf(q,i,list[i]))+(f.unit||"")).join("，　")}
+function ansText(q,list){return q.kind==="choice"?esc(list[0]||""):ansTeX(q,list)}
+function answer(){if(locked)return;const q=qs[qi];
+ if(q.kind==="choice"){if(!vals[0]){setMsg("答えを選んでください。");return}}
+ else for(let i=0;i<vals.length;i++){if(!T[q.fields[i].type].ok(vals[i])){active=i;renderEntry();setMsg("「"+q.fields[i].name+"」を"+(vals[i]?"最後まで正しく":"")+"入力してください。");return}}
+ let res,whys=[],extra="";
+ if(q.kind==="choice")res=[vals[0]===q.ans[0]];
+ else if(q.grade){const g=q.grade(vals);res=g.res;whys=g.why;extra=g.extra||""}
+ else{const c=q.fields.map((f,i)=>checkField(f,vals[i]));res=c.map(x=>x.ok);whys=c.map(x=>x.why)}
+ let pts;if(q.kind==="choice")pts=res[0]?q.points:0;else if(q.score==="minus")pts=Math.max(0,q.points-res.filter(x=>!x).length);else if(q.score==="all")pts=res.every(Boolean)?q.points:0;else pts=res.reduce((t,ok,i)=>t+(ok?q.fields[i].pts:0),0);
+ const mark=pts===q.points?"○":pts>0?"△":"×";locked=true;setMsg("");score+=pts;hist.push({label:q.label,name:q.name,q,y:[...vals],earned:pts,mark});renderEntry(res);
+ const f=$("#fb");f.className="feedback "+(pts===q.points?"ok":pts>0?"part":"ng");let h=(pts===q.points?"正解です。":pts>0?"一部正解です。":"不正解です。")+"（"+pts+" / "+q.points+"点）";
+ if(q.score==="minus"&&q.kind==="num")h+="<br><span class='why'>1欄まちがえるごとに1点減ります（0点より下にはなりません）。</span>";
+ if(q.kind==="choice")h+="<br>あなたの答え："+esc(vals[0])+(res[0]?"":"<br>正しい答え："+esc(q.ans[0]));
+ else if(q.preview)h+="<br>あなたの答え："+ansTeX(q,vals)+(res.every(Boolean)?"":"<br>正しい答え："+ansTeX(q,q.fields.map(x=>x.ans)))+(whys.length?"<ul class='fbList'>"+whys.map(w=>"<li><span class='why'>"+tx(w)+"</span></li>").join("")+"</ul>":"")+(extra?"<br><span class='why'>"+tx(extra)+"</span>":"");
+ else h+="<ul class='fbList'>"+q.fields.map((fl,i)=>{const w=res[i]?"":whys[i];return "<li>"+tx(fl.lab)+(q.score==="each"?"（"+fl.pts+"点）":"")+"：あなたの答え "+KX(texOf(q,i,vals[i]))+(fl.unit||"")+" "+(res[i]?"○":"×（正しくは "+KX(texOf(q,i,fl.ans))+(fl.unit||"")+"）")+(w?"<span class='why'>"+tx(w)+"</span>":"")+"</li>"}).join("")+"</ul>";
+ h+="<hr><b>解説</b><div class='expl'>"+tx(q.explain)+"</div>";f.innerHTML=h;
+ $("#entryPane").classList.add("keys-hidden");["#inputKeys","#ansBtn","#clearInputBtn","#keyToggle"].forEach(id=>$(id).classList.add("hidden"));$("#nextQBtn").classList.remove("hidden");$("#nextQBtn").textContent=qi>=qs.length-1?"結果を見る":"次の問題へ";$("#scoreNow").textContent=score+" / 10点"}
+function nextQ(){qi++;if(qi>=qs.length)finish();else showQ()}
+function grade(r){return r>=80?"S":r>=60?"A":r>=30?"B":"C"}
+function code(){return META.code+"-"+((score+1)*137+attempt*29+D.sets.indexOf(activeSet)*17)}
+function finish(){$("#quiz").classList.add("hidden");$("#result").classList.remove("hidden");const now=new Date(),rate=score*10;$("#big").textContent=score+" / 10 点";$("#rn").textContent=st.name;$("#rcn").textContent=st.cls+"　"+st.no+"番";$("#rr").textContent=rate+"%";const g=grade(rate);$("#rg").textContent=g;$("#sGuide").textContent=g==="S"?"S評価です。この単元の授業プリントは提出免除の対象です。":"S評価は得点率80％以上です。もう一度挑戦できます。";$("#ra").textContent=attempt+" 回目";$("#rt").textContent=now.toLocaleString("ja-JP");$("#setView").textContent=SET;$("#rcode").textContent=code();$("#review").innerHTML=hist.map(h=>"<p><b>"+h.label+"</b> "+h.mark+"（"+h.earned+" / "+h.q.points+"点）<br>あなたの答え："+ansText(h.q,h.y)+"<br>正解："+ansText(h.q,h.q.kind==="choice"?h.q.ans:h.q.fields.map(x=>x.ans))+"</p>").join("");window.scrollTo({top:$("#result").offsetTop-10,behavior:"smooth"})}
+$("#startBtn").addEventListener("click",start);$("#showBtn").addEventListener("click",revealR);$("#nextRBtn").addEventListener("click",nextR);$("#quizBtn").addEventListener("click",startQ);$("#ansBtn").addEventListener("click",answer);$("#nextQBtn").addEventListener("click",nextQ);$("#retryBtn").addEventListener("click",()=>{$("#result").classList.add("hidden");$("#quizIntro").classList.remove("hidden")});
+$("#inputKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pressKey(b.dataset.k)});$("#fields").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||locked)return;active=Number(b.dataset.f);setMsg("");renderEntry()});$("#choiceBox").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b||locked)return;vals[0]=b.dataset.c;setMsg("");renderEntry()});$("#clearInputBtn").onclick=()=>{if(locked)return;vals=vals.map(()=>"");active=0;setMsg("");renderEntry()};$("#keyToggle").onclick=()=>{keysVisible=!keysVisible;$("#entryPane").classList.toggle("keys-hidden",!keysVisible);$("#keyToggle").textContent=keysVisible?"入力ボタンを隠す":"入力ボタンを表示"};
+document.querySelectorAll("[data-tex]").forEach(el=>{el.innerHTML=KX(el.dataset.tex)});
+
+// ===== 数学A 3学期02 ユークリッドの互除法、1次不定方程式（1）（確認テスト4・プリント304） =====
+const META={set:"MA-3-02-EUCLID",code:"E3-02",nq:3};
+const D={cards:[
+["自然数 $a,\\ b\\ (a>b)$ について，$a$ を $b$ で割ったときの余りを $r$ とすると，$a$ と $b$ の最大公約数は何に等しいですか。","$a$ と $b$ の最大公約数は，<b>$b$ と $r$ の最大公約数に等しい</b>。<br>$a=bq+r$"],
+["2つの自然数 $a,\\ b\\ (a>b)$ の最大公約数を求める「ユークリッドの互除法（互除法）」の手順を答えなさい。","手順1　$a$ を $b$ で割ったときの余りを $r$ とする。<br>手順2　$r=0$ ならば，$b$ が $a$ と $b$ の最大公約数である。<br>　　　　$r>0$ ならば，$b$ を $a$，$r$ を $b$ として，手順1に戻る。"],
+["279 と 217 の最大公約数を，互除法で求めなさい。","$279=217\\cdot1+62$<br>$217=62\\cdot3+31$<br>$62=31\\cdot2+0$<br>よって，最大公約数は <b>31</b> です。"],
+["方程式 $ax+by=c$ を成り立たせる整数 $x,\\ y$ の組を何といいますか。また，それを求めることを何といいますか。","この方程式の<b>整数解</b>といいます。整数解を求めることを，<b>1次不定方程式</b>を解くといいます。"],
+["$a,\\ b,\\ c$ が整数で，$a$ と $b$ が互いに素であるとき，$ac$ が $b$ の倍数ならば，何がいえますか。","<b>$c$ は $b$ の倍数</b>である。"],
+["方程式 $3x+8y=1$ の整数解を1つ見つけなさい。","$3\\cdot3+8\\cdot(-1)=1$ が成り立つから，$x=3,\\ y=-1$ は整数解の1つです。"],
+["方程式 $3x+8y=1$ の整数解をすべて求めなさい。","$x=8k+3,\\ y=-3k-1$（$k$ は整数）"],
+["「互いに素である整数の性質」を答えなさい。","整数 $a,\\ b$ が互いに素であるとき，<b>$ax+by=1$ を満たす整数 $x,\\ y$ は必ず存在する</b>。<br>（例：$26x+11y=1$ は，互除法の計算を逆にたどって $x=3,\\ y=-7$）"]],
+sets:[
+{id:"A",e:[[286,169],[1767,434]],eq:[2,-5],p:[3,1],tile:[144,270]},
+{id:"B",e:[[391,253],[1421,348]],eq:[3,-7],p:[5,2],tile:[120,168]},
+{id:"C",e:[[589,418],[1036,333]],eq:[4,-7],p:[2,1],tile:[180,252]},
+{id:"D",e:[[399,231],[1763,344]],eq:[5,-2],p:[1,2],tile:[192,240]}]};
+function chain(a,b){const r=[];while(b){r.push([a,b,Math.floor(a/b),a%b]);[a,b]=[b,a%b]}return{steps:r,g:a}}
+function chainTeX(a,b){return chain(a,b).steps.map(([x,y,q,r])=>"$"+x+"="+y+"\\cdot"+q+"+"+r+"$").join("<br>")}
+function euWhy(a,b){const c=chain(a,b),rs=c.steps.map(s=>s[3]).filter(r=>r&&r!==c.g),qs_=c.steps.map(s=>s[2]);return x=>{if(rs.includes(x))return "まだ余りが 0 になっていません。手順2：$r>0$ ならば，$b$ を $a$，$r$ を $b$ として手順1に戻ります。";if(qs_.includes(x)&&x!==c.g)return "商ではありません。余りが 0 になったときの，割る数 $b$ が最大公約数です。";if(x>0&&a%x===0&&b%x===0)return x+" は公約数ですが，最大ではありません。余りが 0 になるまで互除法を続けましょう。";return "互除法で，余りが 0 になるまで割り算をくり返しましょう。"}}
+const pm=n=>n<0?"("+n+")":String(n);
+function eqTeX(A,B){return (A===1?"":A)+"x"+(B<0?"-":"+")+(Math.abs(B)===1?"":Math.abs(B))+"y"}
+// x=pk+q の形の TeX（入力の途中は □ のまま）
+function linTeX(p,q){const num=s=>/^-?\d+$/.test(s);const pk=num(p)?(p==="1"?"":p==="-1"?"-":p==="0"?"0":p):p;const qq=num(q)?(q.startsWith("-")?q:"+"+q):"+"+q;return pk+"k"+qq}
+function genQ(s){const[A,B]=s.eq,[x0,y0]=s.p,b=-B,canon=["x="+linTeX(String(b),String(x0)),"y="+linTeX(String(A),String(y0))].join(",\\ ");
+ const grade=v=>{const[p,q,r,t]=v.map(Number),why=[];const part=A*q+B*t===1,dir=(p===b&&r===A)||(p===-b&&r===-A);
+  if(!part)why.push("$k=0$ とすると $x="+q+",\\ y="+t+"$ ですが，$"+A+"\\cdot"+pm(q)+(B<0?"-":"+")+Math.abs(B)+"\\cdot"+pm(t)+"="+(A*q+B*t)+"$ となり，1 になりません。");
+  if(!dir){if(A*p+B*r===0&&p!==0)why.push("$k$ の係数が大きすぎて，整数解の一部しか表せていません。");else if((p===b&&r===-A)||(p===-b&&r===A))why.push("$y$ の $k$ の係数の符号を確かめましょう。");else if(Math.abs(p)===A&&Math.abs(r)===b)why.push("$x$ の $k$ の係数と $y$ の $k$ の係数が入れかわっています。");else why.push("$x-"+pm(q)+"$ は "+b+" の倍数になります。$k$ の係数を確かめましょう。")}
+  const ok=part&&dir;return{res:[ok,ok,ok,ok],why,extra:ok&&!(p===b&&q===x0&&r===A&&t===y0)?"この書き方も正解です。プリントの形では $"+canon+"$ です。":""}};
+ return{kind:"num",label:"第2問",name:"整数解",points:3,score:"all",lead:"次の方程式の整数解をすべて求めよ。<div class='eqBig'>$"+eqTeX(A,B)+"=1$</div>",sub:"$x=\\square k+\\square,\\ y=\\square k+\\square$（$k$ は整数）の □ に入る整数を答える。□ には負の数も入る。",memo:"まず，整数解を1つ見つけましょう（$x$ に 1, 2, 3, …… を入れてみる）。",
+  fields:[{lab:"$x$ の $k$ の係数",name:"x の k の係数",type:"int",ans:String(b)},{lab:"$x$ の定数",name:"x の定数",type:"int",ans:String(x0)},{lab:"$y$ の $k$ の係数",name:"y の k の係数",type:"int",ans:String(A)},{lab:"$y$ の定数",name:"y の定数",type:"int",ans:String(y0)}],cols:2,
+  preview:t=>"\\begin{aligned}x&="+t[0]+"k+"+t[1]+",\\\\ y&="+t[2]+"k+"+t[3]+"\\quad(k\\text{ は整数})\\end{aligned}",grade,
+  explain:"$"+eqTeX(A,B)+"=1$ ……①<br>$x="+x0+",\\ y="+y0+"$ は①の整数解の1つであり<br>$"+A+"\\cdot"+x0+"-"+b+"\\cdot"+y0+"=1$ ……②<br>①－②から　$"+A+"(x-"+x0+")-"+b+"(y-"+y0+")=0$<br>すなわち　$"+A+"(x-"+x0+")="+b+"(y-"+y0+")$ ……③<br>"+A+" と "+b+" は互いに素であるから，$x-"+x0+"$ は "+b+" の倍数である。<br>よって，$k$ を整数として　$x-"+x0+"="+b+"k$ と表される。<br>③に代入して　$"+A+"\\cdot"+b+"k="+b+"(y-"+y0+")$　　よって　$y-"+y0+"="+A+"k$<br>したがって，①のすべての整数解は<br>$"+canon+"$（$k$ は整数）"}}
+// 答えの欄の表示：確定した値は linTeX で整える
+function prettyPreview(q){const f=q.preview;q.preview=t=>{const ok=t.every(s=>/^-?\d+$/.test(s));return ok?"\\begin{aligned}x&="+linTeX(t[0],t[1])+",\\\\ y&="+linTeX(t[2],t[3])+"\\quad(k\\text{ は整数})\\end{aligned}":f(t)};return q}
+function tileWhy(w,h){const g=gcd(w,h),l=lcm(w,h);return x=>{if(x<=0)return "正の整数で答えましょう。";if(x===l)return "それは最小公倍数です。タイルの1辺は，縦と横の長さの両方を割り切る数（公約数）です。";if(w%x===0&&h%x===0)return x+" cm のタイルでも敷き詰められますが，もっと大きくできます。";return (w%x?w:h)+" cm は "+x+" cm で割り切れないので，すき間ができます。"}}
+function buildQs(s){const[e1,e2]=s.e,[w,h]=s.tile,g=gcd(w,h);
+ const q1={kind:"num",label:"第1問",name:"互除法",points:4,score:"each",lead:"次の2つの自然数の最大公約数を互除法で求めよ。",memo:"手順1・手順2 にしたがって，「$a=bq+r$」の形の式を余りが 0 になるまで書きましょう。",
+  fields:[e1,e2].map((p,i)=>({lab:"("+(i+1)+")　$"+p[0]+",\\ "+p[1]+"$",name:"("+(i+1)+")",type:"int",ans:String(chain(p[0],p[1]).g),pts:2,why:euWhy(p[0],p[1])})),cols:2,
+  explain:"手順1　$a$ を $b$ で割ったときの余りを $r$ とする。<br>手順2　$r=0$ ならば，$b$ が最大公約数。$r>0$ ならば，$b$ を $a$，$r$ を $b$ として手順1に戻る。"+[e1,e2].map((p,i)=>"<div class='eqLine'>("+(i+1)+")<br>"+chainTeX(p[0],p[1])+"<br>最大公約数は　"+chain(p[0],p[1]).g+"</div>").join("")};
+ const q3={kind:"num",label:"第3問",name:"タイル",points:3,score:"each",lead:"縦 "+w+" cm，横 "+h+" cm の長方形の場所に，1辺の長さ $a$ cm の正方形のタイルをすき間なく敷き詰めたい。タイルをできるだけ大きくするには，$a$ の値をいくらにすればよいか。ただし，$a$ は整数とする。",memo:"タイルの1辺は，縦の長さも横の長さも割り切る数です。",
+  fields:[{lab:"$a=$",name:"a",type:"int",ans:String(g),pts:3,why:tileWhy(w,h)}],cols:1,
+  explain:"タイルをできるだけ大きくするには，1辺の長さを "+w+" と "+h+" の最大公約数にすればよい。<br>$"+w+"="+facTeX(factor(w))+",\\ \\ "+h+"="+facTeX(factor(h))+"$<br>よって，"+w+" と "+h+" の最大公約数は　$"+facTeX(factor(g))+"="+g+"$<br>したがって　$a="+g+"$"};
+ return[q1,prettyPreview(genQ(s)),q3]}
+
+const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
+let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
+function canvasCssSize(){const r=memoCanvas.getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
+function sizeMemo(){if(document.getElementById('memoArea').classList.contains('hidden'))return;const {w,h}=canvasCssSize(),d=Math.min(devicePixelRatio||1,3);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
+function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp||performance.now()}}
+function validPoint(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-2&&p.y>=-2&&p.x<=memoCanvas.clientWidth+2&&p.y<=memoCanvas.clientHeight+2}
+function acceptPoint(p){if(!validPoint(p))return false;if(!lastPoint)return true;const dist=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y),dt=Math.max(1,p.t-lastTime);return dist<=Math.max(28,dt*2.2)}
+function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;memoCtx.strokeStyle=s.c;memoCtx.lineWidth=s.w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(s.p[0].x,s.p[0].y);if(s.p.length===1)memoCtx.lineTo(s.p[0].x+.01,s.p[0].y+.01);else s.p.slice(1).forEach(p=>memoCtx.lineTo(p.x,p.y));memoCtx.stroke()})}
+function resetMemo(){strokes=[];stroke=null;drawing=false;activePointer=null;lastPoint=null;setTimeout(sizeMemo,60)}
+function startStroke(e){if(e.isPrimary===false)return;e.preventDefault();activePointer=e.pointerId;try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const p=memoPos(e);if(!validPoint(p))return;drawing=true;stroke={c:penColor,w:penWidth,p:[p]};strokes.push(stroke);lastPoint=p;lastTime=p.t;redrawMemo()}
+function moveStroke(e){if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];let added=false;for(const ev of events){const p=memoPos(ev);if(acceptPoint(p)){stroke.p.push(p);lastPoint=p;lastTime=p.t;added=true}}if(added)redrawMemo()}
+function endStroke(e){if(e.pointerId!==activePointer)return;e.preventDefault();drawing=false;activePointer=null;lastPoint=null;lastTime=0;try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}/* pointerup座標は追加しない */}
+memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];redrawMemo()};
+document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(sizeMemo,60)};
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,120)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,250)});
+</script></body></html>
