@@ -16,7 +16,7 @@
 .field.tall{min-height:86px}.field .fv{font-family:inherit}.field .fv .katex{font-size:1.06em}.fracKey{font-size:1.35rem;line-height:1}
 .tri{position:relative;width:min(300px,92%);margin:6px auto 4px}.tri svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tri .lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;font-size:1.05rem}
 .trigT{border-collapse:collapse;margin:4px auto;width:100%;max-width:560px;table-layout:fixed}.trigT th,.trigT td{border:1px solid #64748b;padding:3px;text-align:center}.trigT th{background:#f1f5f9;font-weight:700}.trigT tr>:first-child{width:22%}.trigT td.given{font-size:1.05rem}.trigT .field{width:100%;min-height:82px}
-.fields.tableMode{display:block}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
+.fields.tableMode{display:block}.memoBox{touch-action:none}.bekkai{margin-top:12px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}.preview{font-size:1.2rem;text-align:center;margin:8px 0 4px;padding:10px 6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;overflow-x:auto}
 .eqBig{text-align:center;font-size:1.25rem;margin:8px 0}.expl{line-height:2}.expl .eqLine{margin:10px 0;line-height:1.6}.fbList li{margin:10px 0;line-height:1.6}.exCol{display:inline-block;vertical-align:top;margin-right:2.2em}
 .cfig .lb{font-weight:700}.figRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.figRow .tri{width:min(230px,70%);margin:4px 0}.figRow .tri.big{width:min(260px,80%)}.figRow .tri.mid{width:min(200px,60%)}
 .falign{border-collapse:collapse;margin:6px 0;font-family:"Times New Roman",serif;font-size:1.08rem}.falign th{font-weight:400;text-align:right;padding:2px 6px 2px 0;white-space:nowrap;font-family:inherit}.falign td{min-width:1.7em;text-align:center;padding:2px 3px;border-bottom:1px dotted #cbd5e1}.falign td.hl{background:#fde68a;font-weight:700}.falign tr.arr td{border:0;color:#b45309}.falign td.res{border:0;font-weight:700;color:#1d4ed8}
@@ -43,6 +43,8 @@ function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return
 function factor(n){const r=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){n/=p;e++}if(e)r.push([p,e])}if(n>1)r.push([n,1]);return r}
 function facTeX(f){return f.map(([p,e])=>e>1?p+'^{'+e+'}':String(p)).join('\\cdot ')}
 function sqfree(n){for(let i=2;i*i<=n;i++)if(n%(i*i)===0)return false;return true}
+// メモ欄の注意書き（操作の説明だけ。解き方のヒントは書かない）
+const MEMO_OP="「✏️ メモを開く」を押すと，手書きのメモ欄が開きます。指やペンで書き，色は「黒」「赤」「青」で選びます。「消しゴム」「1つ戻す」「全消去」で消せます。";
 const SQ='{\\color{#0764e8}\\square}',SQG='{\\color{#9aa8bb}\\square}';
 
 // ---- 答えの欄の種類 ----
@@ -195,33 +197,47 @@ function facAlign(nums,mode){const ex=(n,p)=>(factor(n).find(x=>x[0]===p)||[p,0]
  return "<table class='falign'>"+nums.map(row).join("")+"<tr class='arr'><th></th>"+cols.map(c=>"<td>"+(take(c)?"↓":"")+"</td>").join("")+"</tr><tr><th>"+(mode==="min"?"最大公約数":"最小公倍数")+"</th>"+res+"</tr></table><p class='note' style='margin:2px 0 0'>"+(mode==="min"?"色の付いた数は，すべての数に共通な素因数です。":"それぞれの素因数を，いちばん多く含む数から取り出します。")+"</p>"}
 function gcdEx(nums,mode){const c=common(nums,mode),v=mode==="min"?G(nums):LC(nums),t=facTeX(c);return facLine(nums)+facAlign(nums,mode)+(mode==="min"?"最大公約数":"最小公倍数")+"は　$"+(c.length===0?"1":t+(t===String(v)?"":"="+v))+"$"}
 function buildQs(s){const nm=a=>a.join(",\\ ");
- const q1={kind:"num",label:"第1問",name:"素因数分解",points:2,score:"each",lead:"次の数を素因数分解せよ。",sub:"素数の積の形で答える。同じ素数は累乗でまとめる（例：$2^2\\cdot3\\cdot7$）。かける順番は自由。",memo:"小さい素数 2, 3, 5, 7, …… で順に割っていきましょう。",
+ const q1={kind:"num",label:"第1問",name:"素因数分解",points:2,score:"each",lead:"次の数を素因数分解せよ。",sub:"素数の積の形で答える。同じ素数は累乗でまとめる（例：$2^2\\cdot3\\cdot7$）。かける順番は自由。",memo:MEMO_OP,
   fields:s.f.map((n,i)=>({lab:"("+(i+1)+")　$"+n+"=$",name:"("+(i+1)+")",type:"fac",N:n,ans:facStr(n),pts:1})),
   explain:s.f.map((n,i)=>"<div class='exCol'>("+(i+1)+")　$"+n+"="+facTeX(factor(n))+"$"+ladder(n)+"</div>").join("")};
- const q2={kind:"num",label:"第2問",name:"最大公約数",points:3,score:"each",lead:"与えられた整数について，最大公約数を求めよ。",memo:"それぞれの数を素因数分解して、共通な素因数に印を付けましょう。",
+ const q2={kind:"num",label:"第2問",name:"最大公約数",points:3,score:"each",lead:"与えられた整数について，最大公約数を求めよ。",memo:MEMO_OP,
   fields:s.g.map((a,i)=>({lab:"("+(i+1)+")　$"+nm(a)+"$",name:"("+(i+1)+")",type:"int",ans:String(G(a)),pts:i===0?1:2,why:gcdWhy(a)})),cols:2,
   explain:s.g.map((a,i)=>"("+(i+1)+")　"+gcdEx(a,"min")).join("<br><br>")};
- const q3={kind:"num",label:"第3問",name:"最小公倍数",points:3,score:"each",lead:"与えられた整数について，最小公倍数を求めよ。",memo:"それぞれの数を素因数分解して、すべての素因数を指数の大きいほうで取り出しましょう。",
+ const q3={kind:"num",label:"第3問",name:"最小公倍数",points:3,score:"each",lead:"与えられた整数について，最小公倍数を求めよ。",memo:MEMO_OP,
   fields:s.l.map((a,i)=>({lab:"("+(i+1)+")　$"+nm(a)+"$",name:"("+(i+1)+")",type:"int",ans:String(LC(a)),pts:i===0?1:2,why:lcmWhy(a)})),cols:2,
   explain:s.l.map((a,i)=>"("+(i+1)+")　"+gcdEx(a,"max")).join("<br><br>")};
- const cq=(a,i)=>{const g=G(a),yes=g===1,op=["互いに素である","互いに素でない"];return{kind:"choice",label:"第4問 ("+(i+1)+")",name:"互いに素",points:1,fixed:true,lead:"次の2つの整数が互いに素であるかないかを答えよ。",sub:"("+(i+1)+")　$"+nm(a)+"$",memo:"2つの数の最大公約数を求めましょう。",options:op,ans:[yes?op[0]:op[1]],
+ const cq=(a,i)=>{const g=G(a),yes=g===1,op=["互いに素である","互いに素でない"];return{kind:"choice",label:"第4問 ("+(i+1)+")",name:"互いに素",points:1,fixed:true,lead:"次の2つの整数が互いに素であるかないかを答えよ。",sub:"("+(i+1)+")　$"+nm(a)+"$",memo:MEMO_OP,options:op,ans:[yes?op[0]:op[1]],
   explain:facLine(a)+"<br>最大公約数は "+g+" であるから，"+a[0]+" と "+a[1]+" は"+(yes?"互いに素である。":"互いに素でない。")}};
  return[q1,q2,q3,cq(s.c[0],0),cq(s.c[1],1)]}
 
+// ---- 手書きメモ（iPad の指・Apple Pencil 用に見直した版） ----
+// ・指やペンごとに別の線として受けつける（画面の端に親指がふれていても、書く指・ペンは書ける）
+// ・ペンでふれたら、動いていない指の点（手のひら・親指）は消す
+// ・点が大きく飛んだときは、そこで線を区切って続ける（それ以降を捨てない）
+// ・画面の大きさが本当に変わったときだけキャンバスを作り直す（iPad のスクロールで消えない）
 const memoCanvas=document.getElementById('memo'),memoCtx=memoCanvas.getContext('2d');
-let strokes=[],stroke=null,drawing=false,penColor='#172033',penWidth=3,activePointer=null,lastPoint=null,lastTime=0,resizeTimer=null;
+let strokes=[],live=new Map(),penColor='#172033',penWidth=3,resizeTimer=null,cssW=0,cssH=0;
+function memoOpen(){return !document.getElementById('memoArea').classList.contains('hidden')}
 function canvasCssSize(){const r=memoCanvas.getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
-function sizeMemo(){if(document.getElementById('memoArea').classList.contains('hidden'))return;const {w,h}=canvasCssSize(),d=Math.min(devicePixelRatio||1,3);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
-function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp||performance.now()}}
-function validPoint(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-2&&p.y>=-2&&p.x<=memoCanvas.clientWidth+2&&p.y<=memoCanvas.clientHeight+2}
-function acceptPoint(p){if(!validPoint(p))return false;if(!lastPoint)return true;const dist=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y),dt=Math.max(1,p.t-lastTime);return dist<=Math.max(28,dt*2.2)}
-function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;memoCtx.strokeStyle=s.c;memoCtx.lineWidth=s.w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(s.p[0].x,s.p[0].y);if(s.p.length===1)memoCtx.lineTo(s.p[0].x+.01,s.p[0].y+.01);else s.p.slice(1).forEach(p=>memoCtx.lineTo(p.x,p.y));memoCtx.stroke()})}
-function resetMemo(){strokes=[];stroke=null;drawing=false;activePointer=null;lastPoint=null;setTimeout(sizeMemo,60)}
-function startStroke(e){if(e.isPrimary===false)return;e.preventDefault();activePointer=e.pointerId;try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const p=memoPos(e);if(!validPoint(p))return;drawing=true;stroke={c:penColor,w:penWidth,p:[p]};strokes.push(stroke);lastPoint=p;lastTime=p.t;redrawMemo()}
-function moveStroke(e){if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];let added=false;for(const ev of events){const p=memoPos(ev);if(acceptPoint(p)){stroke.p.push(p);lastPoint=p;lastTime=p.t;added=true}}if(added)redrawMemo()}
-function endStroke(e){if(e.pointerId!==activePointer)return;e.preventDefault();drawing=false;activePointer=null;lastPoint=null;lastTime=0;try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}/* pointerup座標は追加しない */}
-memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];redrawMemo()};
-document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(sizeMemo,60)};
-addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,120)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeMemo,250)});
+function sizeMemo(force){if(!memoOpen())return;const {w,h}=canvasCssSize();if(!force&&Math.abs(w-cssW)<1&&Math.abs(h-cssH)<1)return;cssW=w;cssH=h;const d=Math.min(devicePixelRatio||1,2);memoCanvas.width=Math.round(w*d);memoCanvas.height=Math.round(h*d);memoCtx.setTransform(d,0,0,d,0,0);redrawMemo()}
+function memoPos(e){const r=memoCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function inside(p){return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-4&&p.y>=-4&&p.x<=cssW+4&&p.y<=cssH+4}
+function seg(a,b,c,w){memoCtx.strokeStyle=c;memoCtx.lineWidth=w;memoCtx.lineCap='round';memoCtx.lineJoin='round';memoCtx.beginPath();memoCtx.moveTo(a.x,a.y);memoCtx.lineTo(b.x+(a.x===b.x&&a.y===b.y?.01:0),b.y);memoCtx.stroke()}
+function redrawMemo(){const {w,h}=canvasCssSize();memoCtx.clearRect(0,0,w,h);memoCtx.fillStyle='#fff';memoCtx.fillRect(0,0,w,h);strokes.forEach(s=>{if(!s.p.length)return;seg(s.p[0],s.p[0],s.c,s.w);for(let i=1;i<s.p.length;i++){if(!s.p[i].br)seg(s.p[i-1],s.p[i],s.c,s.w)}})}
+function resetMemo(){strokes=[];live.clear();setTimeout(()=>sizeMemo(true),60)}
+function startStroke(e){if(!memoOpen())return;e.preventDefault();if(!cssW)sizeMemo(true);const p=memoPos(e);if(!inside(p))return;
+ if(e.pointerType==='pen'){for(const[id,s]of[...live])if(s.type==='touch'&&s.p.length<3){strokes.splice(strokes.indexOf(s),1);live.delete(id);redrawMemo()}}
+ try{memoCanvas.setPointerCapture(e.pointerId)}catch(_){}const s={c:penColor,w:penWidth,p:[p],type:e.pointerType};strokes.push(s);live.set(e.pointerId,s);seg(p,p,s.c,s.w)}
+function moveStroke(e){const s=live.get(e.pointerId);if(!s)return;e.preventDefault();let evs=[e];try{if(typeof e.getCoalescedEvents==='function'){const c=e.getCoalescedEvents();if(c&&c.length)evs=c}}catch(_){}
+ let pts=evs.map(memoPos).filter(inside);if(!pts.length){const q=memoPos(e);if(inside(q))pts=[q]}
+ for(const p of pts){const last=s.p[s.p.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>150){p.br=1;s.p.push(p);continue}seg(last,p,s.c,s.w);s.p.push(p)}}
+function endStroke(e){if(!live.has(e.pointerId))return;live.delete(e.pointerId);try{if(memoCanvas.hasPointerCapture(e.pointerId))memoCanvas.releasePointerCapture(e.pointerId)}catch(_){}}
+memoCanvas.addEventListener('pointerdown',startStroke,{passive:false});memoCanvas.addEventListener('pointermove',moveStroke,{passive:false});memoCanvas.addEventListener('pointerup',endStroke,{passive:false});memoCanvas.addEventListener('pointercancel',endStroke,{passive:false});memoCanvas.addEventListener('lostpointercapture',endStroke);memoCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+// iPad で、メモ欄の上の指の動きでページがスクロールしないようにする
+['touchstart','touchmove'].forEach(t=>memoCanvas.addEventListener(t,e=>{if(memoOpen())e.preventDefault()},{passive:false}));
+document.querySelector('.memoTools').onclick=e=>{if(e.target.dataset.pen){penColor=e.target.dataset.pen;penWidth=Number(e.target.dataset.w)}};document.getElementById('undoMemo').onclick=()=>{strokes.pop();redrawMemo()};document.getElementById('clearMemo').onclick=()=>{strokes=[];live.clear();redrawMemo()};
+document.getElementById('memoToggle').onclick=()=>{const area=document.getElementById('memoArea'),opening=area.classList.contains('hidden');area.classList.toggle('hidden',!opening);document.getElementById('memoToggle').textContent=opening?'✏️ メモを閉じる':'✏️ メモを開く';if(opening)setTimeout(()=>sizeMemo(true),60)};
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)});addEventListener('orientationchange',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(true),300)});
+if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>sizeMemo(false),150)}).observe(memoCanvas);
+
 </script></body></html>
